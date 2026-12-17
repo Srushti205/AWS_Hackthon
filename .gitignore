@@ -9,3 +9,4 @@ __pycache__/
 *.log
 data/raw/*
 !data/raw/.gitkeep
+!data/raw/high_reaches_manual.csv

@@ -192,6 +192,7 @@ def fit_closure_probability_model(
     weather_data: pd.DataFrame,
     closure_data: pd.DataFrame,
     recency_decay: bool = True,
+    season_year: int | None = None,
 ) -> ClosureModel:
     """Fit smoothed duration, conditional log-duration, and start-day models."""
     if len(closure_data):
@@ -218,8 +219,9 @@ def fit_closure_probability_model(
         closure_data, weather_data, weights
     ) if len(closure_data) >= 3 else (False, 0.0, 0.0, 0.0)
 
-    today = date.today()
-    season_year = today.year if today.month >= 11 else today.year - 1
+    if season_year is None:
+        today = date.today()
+        season_year = today.year if today.month >= 11 else today.year - 1
 
     return ClosureModel(
         duration_values=durations,

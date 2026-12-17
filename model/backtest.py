@@ -118,7 +118,10 @@ def run_backtest() -> dict:
         actual_duration = float(held["duration_days"])
         actual_start_ordinal = float(actual_start.toordinal())
 
-        model = fit_closure_probability_model(weather, training)
+        winter_start_year = int(str(held["winter"]).split("-")[0])
+        model = fit_closure_probability_model(
+            weather, training, season_year=winter_start_year
+        )
         model_samples = generate_10k_winters(
             model, weather, count=2000, seed=2026 + held_index
         )

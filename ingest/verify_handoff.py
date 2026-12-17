@@ -57,6 +57,39 @@ def validate_starter_centres(path: Path) -> tuple[bool, str]:
     return True, f"{len(frame)} rows pass Contract 2"
 
 
+def validate_real_centres(path: Path) -> tuple[bool, str]:
+    if not non_empty(path):
+        return False, "missing or empty"
+    frame = pd.read_parquet(path)
+    if frame.empty:
+        return False, "no centre rows"
+    if "data_source" not in frame.columns:
+        return False, "missing data_source provenance column"
+    unknown_sources = set(frame["data_source"].dropna()) - {
+        "fcs_live",
+        "high_reaches_pdf",
+        "manual_transcription",
+        "entitlement_fallback",
+    }
+    if unknown_sources:
+        return False, f"unknown data_source labels: {sorted(unknown_sources)}"
+    for record in frame.to_dict("records"):
+        source = record.pop("data_source")
+        normalized = {
+            key: (int(value) if key in {
+                "souls_phh", "cards_aay", "souls_npnh", "households"
+            } else value)
+            for key, value in record.items()
+        }
+        try:
+            Centre.model_validate(normalized)
+        except ValidationError as exc:
+            return False, f"Contract 2 validation failed: {exc.errors()[0]['msg']}"
+        if source is None or pd.isna(source):
+            return False, "blank data_source value"
+    return True, f"{len(frame)} real rows pass Contract 2 with provenance"
+
+
 def check_file(path: Path) -> tuple[bool, str]:
     if not non_empty(path):
         return False, "missing or empty"
@@ -74,6 +107,10 @@ def main() -> None:
 
     centres_path = ROOT / "data" / "curated" / "starter_centres.parquet"
     checks.append(("starter_centres.parquet", *validate_starter_centres(centres_path)))
+
+    real_centres_path = ROOT / "data" / "curated" / "centres.parquet"
+    real_centres_ok, real_centres_detail = validate_real_centres(real_centres_path)
+    checks.append(("centres.parquet", real_centres_ok, real_centres_detail))
 
     weather_path = ROOT / "data" / "curated" / "zojila_weather.parquet"
     if non_empty(weather_path):
@@ -134,6 +171,13 @@ def main() -> None:
     print(f"\nSUMMARY: {passed}/{len(checks)} checks passed")
     verdict = report.get("verdict") if report else None
     print(f"VERDICT: {verdict or 'UNAVAILABLE'}")
+    if real_centres_ok:
+        print(f"CENTRES: REAL DATASET ({real_centres_detail})")
+    else:
+        print(
+            "CENTRES: WAITING ON REAL DATASET; "
+            "starter_centres.parquet remains the synthetic fixture."
+        )
     if passed != len(checks):
         raise SystemExit(1)
 
