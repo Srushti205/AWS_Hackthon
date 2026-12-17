@@ -1,0 +1,17 @@
+{
+  "name": "aws-hackathon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AWS Hackathon full-stack starter with React, Node.js, and Tailwind CSS",
+  "scripts": {
+    "dev": "concurrently -n server,client -c cyan,magenta \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "install:all": "npm install && npm --prefix client install && npm --prefix server install"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
