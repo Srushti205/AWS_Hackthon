@@ -1,0 +1,81 @@
+{
+  "complete_winter_count": 1,
+  "overall_metrics": {
+    "model": {
+      "mae_start_days": 1791.0,
+      "mae_duration_days": 62.0,
+      "crps_start_days": 1787.279,
+      "crps_duration_days": 58.041,
+      "interval_80_coverage_start": 0.0,
+      "interval_80_coverage_duration": 0.0
+    },
+    "last_winter_repeats": {
+      "mae_start_days": 35.0,
+      "mae_duration_days": 62.0,
+      "crps_start_days": 35.0,
+      "crps_duration_days": 62.0,
+      "interval_80_coverage_start": 0.0,
+      "interval_80_coverage_duration": 0.0
+    },
+    "long_run_mean_135": {
+      "mae_start_days": 35.0,
+      "mae_duration_days": 62.0,
+      "crps_start_days": 35.0,
+      "crps_duration_days": 62.0,
+      "interval_80_coverage_start": 0.0,
+      "interval_80_coverage_duration": 0.0
+    },
+    "official_calendar_30_nov_to_15_apr": {
+      "mae_start_days": 35.0,
+      "mae_duration_days": 62.0,
+      "crps_start_days": 35.0,
+      "crps_duration_days": 62.0,
+      "interval_80_coverage_start": 0.0,
+      "interval_80_coverage_duration": 0.0
+    }
+  },
+  "per_winter": [
+    {
+      "winter": "2021-22",
+      "actual_closed_date": "2022-01-04",
+      "actual_duration_days": 73,
+      "actual_start": 738159.0,
+      "actual_duration": 73.0,
+      "model_predicted_closed_date": "2026-11-30",
+      "model_predicted_duration_days": 135.0,
+      "model_start_interval_80": [
+        "2026-11-21",
+        "2026-12-09"
+      ],
+      "model_duration_interval_80": [
+        126.0,
+        144.0
+      ],
+      "model_start": 739950.0,
+      "model_duration": 135.0,
+      "model_start_crps": 1787.2794262500001,
+      "model_duration_crps": 58.041073,
+      "model_start_coverage": 0.0,
+      "model_duration_coverage": 0.0,
+      "last_winter_start": 738124.0,
+      "last_winter_duration": 135.0,
+      "last_winter_start_crps": 35.0,
+      "last_winter_duration_crps": 62.0,
+      "last_winter_start_coverage": 0.0,
+      "last_winter_duration_coverage": 0.0,
+      "mean_135_start": 738124.0,
+      "mean_135_duration": 135.0,
+      "mean_135_start_crps": 35.0,
+      "mean_135_duration_crps": 62.0,
+      "mean_135_start_coverage": 0.0,
+      "mean_135_duration_coverage": 0.0,
+      "official_calendar_start": 738124.0,
+      "official_calendar_duration": 135.0,
+      "official_calendar_start_crps": 35.0,
+      "official_calendar_duration_crps": 62.0,
+      "official_calendar_start_coverage": 0.0,
+      "official_calendar_duration_coverage": 0.0
+    }
+  ],
+  "verdict": "The closure model should not replace the established assumptions yet: there are fewer than three complete winter records, so leave-one-winter-out validation cannot establish a reliable improvement over the baselines. Use the 30 / 70 / 130-day fallback until enough complete, dated winter records are available."
+}

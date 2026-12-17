@@ -1,0 +1,39 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "scenario_id": {
+      "exclusiveMinimum": 0,
+      "title": "Scenario Id",
+      "type": "integer"
+    },
+    "closure_start": {
+      "format": "date",
+      "title": "Closure Start",
+      "type": "string"
+    },
+    "closure_end": {
+      "format": "date",
+      "title": "Closure End",
+      "type": "string"
+    },
+    "duration_days": {
+      "exclusiveMinimum": 0,
+      "title": "Duration Days",
+      "type": "integer"
+    },
+    "weight": {
+      "default": 1.0,
+      "exclusiveMinimum": 0,
+      "title": "Weight",
+      "type": "number"
+    }
+  },
+  "required": [
+    "scenario_id",
+    "closure_start",
+    "closure_end",
+    "duration_days"
+  ],
+  "title": "SampledWinter",
+  "type": "object"
+}

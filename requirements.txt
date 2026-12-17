@@ -1,0 +1,9 @@
+pandas
+numpy
+scipy
+pyarrow
+pdfplumber
+requests
+pydantic
+boto3
+jupyter
