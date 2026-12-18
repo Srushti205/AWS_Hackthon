@@ -1,0 +1,405 @@
+centre_id,name,district,circle,lat,lon,altitude_m,souls_phh,cards_aay,souls_npnh,households,road_distance_km,walk_hours,access_class,storage_capacity_mt,depot,data_source,data_basis
+KAR-DRA-001,Drass SC 001,Kargil,Drass,34.2408,75.622,3416.3,328,22,226,142,67.6,0.0,road,155.2,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-002,Drass SC 002,Kargil,Drass,34.3597,75.6894,3509.3,189,13,129,82,164.9,0.0,road,82.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-003,Drass SC 003,Kargil,Drass,34.3394,75.6678,3578.9,402,27,277,174,35.9,0.0,road,248.2,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-004,Drass SC 004,Kargil,Drass,34.4012,75.9492,3006.9,222,15,152,96,31.8,0.0,road,87.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-005,Drass SC 005,Kargil,Drass,34.6764,75.6084,3127.1,402,27,277,174,30.2,0.0,road,220.7,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-006,Drass SC 006,Kargil,Drass,34.484,76.0096,3935.9,268,18,184,116,79.7,0.0,road,185.1,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-007,Drass SC 007,Kargil,Drass,34.5053,75.6197,3681.8,282,19,194,122,207.3,0.0,road,171.3,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-008,Drass SC 008,Kargil,Drass,34.4178,75.5947,3999.6,337,23,231,146,138.1,0.0,road,148.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-009,Drass SC 009,Kargil,Drass,34.5392,75.7415,2923.0,217,15,148,94,184.9,0.0,road,140.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-010,Drass SC 010,Kargil,Drass,34.4477,75.6148,4212.9,222,15,157,97,209.9,0.0,track,131.9,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-011,Drass SC 011,Kargil,Drass,34.5866,75.8521,3728.0,226,15,162,99,10.1,0.0,road,143.3,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-012,Drass SC 012,Kargil,Drass,34.215,75.5349,3475.8,235,16,166,103,160.7,0.0,road,112.0,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-013,Drass SC 013,Kargil,Drass,34.3444,75.5039,3876.4,402,27,277,174,187.4,0.0,road,271.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-014,Drass SC 014,Kargil,Drass,34.4307,75.8372,4277.0,254,17,175,110,113.5,6.0,walk_in,151.2,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-015,Drass SC 015,Kargil,Drass,34.4832,75.7379,3394.6,231,16,161,101,192.0,0.0,road,107.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-016,Drass SC 016,Kargil,Drass,34.5422,75.631,3595.8,438,30,300,190,30.7,0.0,road,217.0,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-017,Drass SC 017,Kargil,Drass,34.4312,75.785,3890.7,411,28,286,179,158.0,0.0,road,183.3,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-018,Drass SC 018,Kargil,Drass,34.5444,75.7751,3646.7,282,19,194,122,46.3,0.0,road,110.6,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-019,Drass SC 019,Kargil,Drass,34.481,75.6763,3448.6,914,62,632,397,100.7,0.0,road,377.9,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-020,Drass SC 020,Kargil,Drass,34.4866,75.673,4078.7,189,13,129,82,111.4,0.0,road,82.6,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-021,Drass SC 021,Kargil,Drass,34.4591,76.1097,3170.4,623,42,429,270,88.7,0.0,road,407.6,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-022,Drass SC 022,Kargil,Drass,34.4322,75.6297,4078.1,337,23,235,147,175.0,0.0,road,195.0,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-023,Drass SC 023,Kargil,Drass,34.4346,75.9556,3625.1,475,32,327,206,159.0,0.0,road,249.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-024,Drass SC 024,Kargil,Drass,34.3485,75.6276,4150.1,263,18,180,114,173.0,0.0,track,144.1,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-025,Drass SC 025,Kargil,Drass,34.3154,75.7448,3458.2,508,34,355,221,145.8,0.0,road,344.7,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-026,Drass SC 026,Kargil,Drass,34.3178,75.7649,4057.9,194,13,134,84,102.0,0.0,road,98.6,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-027,Drass SC 027,Kargil,Drass,34.3367,75.7374,4160.4,429,29,300,187,191.5,0.0,track,220.8,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-028,Drass SC 028,Kargil,Drass,34.3868,75.7266,3937.6,337,23,235,147,114.8,0.0,road,150.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-029,Drass SC 029,Kargil,Drass,34.3597,75.9444,3125.1,452,31,309,196,166.2,0.0,road,196.7,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-DRA-030,Drass SC 030,Kargil,Drass,34.4724,75.6202,3007.9,240,16,171,105,91.3,0.0,road,96.2,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-GMP-001,G.M. Pore SC 001,Kargil,G.M. Pore,34.3417,76.2956,3363.3,480,33,332,209,34.0,0.0,road,321.1,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-GMP-002,G.M. Pore SC 002,Kargil,G.M. Pore,34.4655,76.0467,3211.6,318,22,221,139,27.2,0.0,road,200.9,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-GMP-003,G.M. Pore SC 003,Kargil,G.M. Pore,34.6797,76.3067,4201.4,235,16,162,102,112.5,0.0,track,139.1,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-GMP-004,G.M. Pore SC 004,Kargil,G.M. Pore,34.2747,76.2711,3485.1,309,21,217,135,146.2,0.0,road,177.1,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-GMP-005,G.M. Pore SC 005,Kargil,G.M. Pore,34.4566,76.2632,3465.4,351,24,245,153,143.5,0.0,road,223.3,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-GMP-006,G.M. Pore SC 006,Kargil,G.M. Pore,34.3317,76.2508,3355.1,323,22,221,140,175.0,0.0,road,135.0,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-GMP-007,G.M. Pore SC 007,Kargil,G.M. Pore,34.3711,76.2305,3262.4,346,24,240,151,177.7,0.0,road,228.8,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-GMP-008,G.M. Pore SC 008,Kargil,G.M. Pore,34.6814,76.298,3148.8,360,24,249,156,105.8,0.0,road,176.0,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-GMP-009,G.M. Pore SC 009,Kargil,G.M. Pore,34.4293,76.4275,2918.2,489,33,337,212,108.3,0.0,road,198.2,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-GMP-010,G.M. Pore SC 010,Kargil,G.M. Pore,34.2848,76.2648,3735.9,323,22,221,140,115.3,0.0,road,161.8,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-GMP-011,G.M. Pore SC 011,Kargil,G.M. Pore,34.4679,76.3788,4055.0,281,19,198,123,168.2,0.0,road,139.8,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-GMP-012,G.M. Pore SC 012,Kargil,G.M. Pore,34.5026,76.1351,3050.4,356,24,245,154,41.1,0.0,road,246.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-GMP-013,G.M. Pore SC 013,Kargil,G.M. Pore,34.2792,76.2704,4151.6,397,27,272,172,69.8,0.0,track,189.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-GMP-014,G.M. Pore SC 014,Kargil,G.M. Pore,34.3119,76.2957,3438.5,138,9,97,60,28.9,0.0,road,68.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-GMP-015,G.M. Pore SC 015,Kargil,G.M. Pore,34.3609,76.1168,3479.3,507,34,351,220,107.7,0.0,road,326.3,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-GMP-016,G.M. Pore SC 016,Kargil,G.M. Pore,34.2947,76.3592,3661.5,650,44,448,282,207.5,0.0,road,413.8,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-GMP-017,G.M. Pore SC 017,Kargil,G.M. Pore,34.3395,76.117,3665.4,305,21,212,133,31.3,0.0,road,162.6,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-001,Sharchey,Kargil,Kargil,34.4587,76.1638,4114.8,102,7,69,44,102.4,0.0,track,46.2,FCS-KARGIL,high_reaches_pdf,"named high-reach centre, published figures"
+KAR-KAR-002,Lamsoo,Kargil,Kargil,34.7214,76.2115,3657.6,88,6,65,39,190.8,0.0,track,57.9,FCS-KARGIL,high_reaches_pdf,"named high-reach centre, published figures"
+KAR-KAR-003,Sandoo,Kargil,Kargil,34.5904,76.1028,3657.6,120,8,88,53,203.3,0.0,track,71.8,FCS-KARGIL,high_reaches_pdf,"named high-reach centre, published figures"
+KAR-KAR-004,Sankoo Ichoo,Kargil,Kargil,34.6157,76.1272,4267.2,56,4,37,24,112.1,6.0,walk_in,38.1,FCS-KARGIL,high_reaches_pdf,"named high-reach centre, published figures"
+KAR-KAR-005,Pangbar,Kargil,Kargil,34.4802,76.0864,3962.4,106,7,74,46,64.1,0.0,track,47.6,FCS-KARGIL,high_reaches_pdf,"named high-reach centre, published figures"
+KAR-KAR-006,Yarchoks,Kargil,Kargil,34.389,76.0776,3657.6,42,3,28,18,142.0,0.0,track,28.4,FCS-KARGIL,high_reaches_pdf,"named high-reach centre, published figures"
+KAR-KAR-007,Kargil SC 007,Kargil,Kargil,34.5361,76.2119,3411.3,318,22,221,139,47.5,0.0,road,217.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-008,Kargil SC 008,Kargil,Kargil,34.7157,75.9873,3320.0,318,22,221,139,50.3,0.0,road,214.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-009,Kargil SC 009,Kargil,Kargil,34.7161,76.235,4225.5,493,33,341,214,121.8,0.0,track,256.1,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-010,Kargil SC 010,Kargil,Kargil,34.636,76.0726,3347.1,203,14,138,88,148.6,0.0,road,127.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-011,Kargil SC 011,Kargil,Kargil,34.6591,76.1594,3881.2,388,26,272,169,54.0,0.0,road,209.6,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-012,Kargil SC 012,Kargil,Kargil,34.7272,76.2062,3164.5,346,23,240,150,155.7,0.0,road,221.1,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-013,Kargil SC 013,Kargil,Kargil,34.456,76.442,3421.0,148,10,101,64,92.9,0.0,road,69.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-014,Kargil SC 014,Kargil,Kargil,34.7481,76.2342,3845.9,498,34,346,217,124.6,0.0,road,311.0,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-015,Kargil SC 015,Kargil,Kargil,34.5008,76.1323,4011.6,429,29,295,186,112.9,0.0,road,188.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-016,Kargil SC 016,Kargil,Kargil,34.7085,76.0682,4285.6,604,41,420,263,19.9,6.0,walk_in,290.7,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-017,Kargil SC 017,Kargil,Kargil,34.4377,75.9632,3339.9,249,17,171,108,122.5,0.0,road,129.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-018,Kargil SC 018,Kargil,Kargil,34.4827,76.1658,4241.9,184,12,129,80,187.5,6.0,walk_in,80.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-019,Kargil SC 019,Kargil,Kargil,34.345,76.051,4225.9,1209,82,831,524,12.8,0.0,track,572.7,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-020,Kargil SC 020,Kargil,Kargil,34.6883,76.1895,3840.6,194,13,134,84,106.4,0.0,road,117.7,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-021,Kargil SC 021,Kargil,Kargil,34.7083,76.1136,3746.0,212,14,147,92,107.3,0.0,road,128.6,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-022,Kargil SC 022,Kargil,Kargil,34.5608,76.1908,3163.6,388,26,272,169,198.3,0.0,road,251.1,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-023,Kargil SC 023,Kargil,Kargil,34.4742,76.1114,3823.5,249,17,175,109,118.3,0.0,road,167.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-024,Kargil SC 024,Kargil,Kargil,34.6245,75.9,3739.0,365,25,254,159,172.5,0.0,road,171.7,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-025,Kargil SC 025,Kargil,Kargil,34.568,76.3789,3464.0,166,11,120,73,162.7,0.0,road,103.7,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-026,Kargil SC 026,Kargil,Kargil,34.4263,76.0093,4099.9,138,10,97,61,134.9,0.0,road,61.6,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-027,Kargil SC 027,Kargil,Kargil,34.6676,76.0921,3373.4,235,16,166,103,143.1,0.0,road,141.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-028,Kargil SC 028,Kargil,Kargil,34.5495,76.197,2945.8,411,28,286,179,24.9,0.0,road,163.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-029,Kargil SC 029,Kargil,Kargil,34.4577,75.8603,3622.5,300,20,208,130,141.2,0.0,road,120.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-030,Kargil SC 030,Kargil,Kargil,34.5506,76.3346,3346.2,522,35,360,226,71.4,0.0,road,335.7,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-031,Kargil SC 031,Kargil,Kargil,34.6674,76.1902,4047.5,268,18,189,117,103.5,0.0,road,164.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-032,Kargil SC 032,Kargil,Kargil,34.4721,76.2596,3878.5,332,22,231,144,158.5,0.0,road,159.7,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-033,Kargil SC 033,Kargil,Kargil,34.5794,76.3297,3810.2,203,14,138,88,152.9,0.0,road,125.3,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-034,Kargil SC 034,Kargil,Kargil,34.3094,76.0027,3864.3,157,11,106,68,130.1,0.0,road,76.1,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-035,Kargil SC 035,Kargil,Kargil,34.4996,76.3877,3394.3,176,12,120,76,202.6,0.0,road,98.1,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-036,Kargil SC 036,Kargil,Kargil,34.4349,75.8397,3414.8,212,14,147,92,28.4,0.0,road,132.7,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-037,Kargil SC 037,Kargil,Kargil,34.5648,76.161,3346.3,734,50,508,319,126.3,0.0,road,329.9,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-038,Kargil SC 038,Kargil,Kargil,34.7398,76.2011,3078.7,170,12,115,74,167.5,0.0,road,85.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-039,Kargil SC 039,Kargil,Kargil,34.4224,76.1062,3961.5,203,14,143,89,120.0,0.0,road,102.1,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-040,Kargil SC 040,Kargil,Kargil,34.6558,75.9637,3993.9,563,38,388,244,81.8,0.0,road,334.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-041,Kargil SC 041,Kargil,Kargil,34.6135,76.224,2942.7,226,15,157,98,32.3,0.0,road,103.0,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-042,Kargil SC 042,Kargil,Kargil,34.6667,76.0219,3369.2,397,27,272,172,122.6,0.0,road,229.3,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-043,Kargil SC 043,Kargil,Kargil,34.6485,76.2241,3003.5,106,7,78,47,180.4,0.0,road,67.1,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-044,Kargil SC 044,Kargil,Kargil,34.5965,76.2034,3314.9,194,13,138,85,153.0,0.0,road,90.2,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-045,Kargil SC 045,Kargil,Kargil,34.4506,75.9214,4271.5,383,26,263,166,63.6,6.0,walk_in,191.8,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-046,Kargil SC 046,Kargil,Kargil,34.5591,76.3656,3011.5,138,10,97,61,141.9,0.0,road,56.8,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-047,Kargil SC 047,Kargil,Kargil,34.6823,76.0476,3669.3,328,22,231,143,101.3,0.0,road,182.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-048,Kargil SC 048,Kargil,Kargil,34.6446,76.1104,3598.1,309,21,212,134,190.8,0.0,road,167.9,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-049,Kargil SC 049,Kargil,Kargil,34.5808,76.0908,3398.7,235,16,162,102,164.4,0.0,road,140.8,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-050,Kargil SC 050,Kargil,Kargil,34.5677,76.0906,3942.2,268,18,184,116,163.9,0.0,road,148.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-051,Kargil SC 051,Kargil,Kargil,34.5784,75.9569,3197.0,415,28,291,181,188.9,0.0,road,272.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-052,Kargil SC 052,Kargil,Kargil,34.563,76.1515,3267.8,295,20,208,129,92.1,0.0,road,192.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-053,Kargil SC 053,Kargil,Kargil,34.5582,76.1538,4186.8,471,32,328,205,126.8,0.0,track,201.2,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-054,Kargil SC 054,Kargil,Kargil,34.4921,76.2293,3590.1,429,29,300,187,136.7,0.0,road,245.6,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-055,Kargil SC 055,Kargil,Kargil,34.4969,76.1792,3335.1,604,41,420,263,124.1,0.0,road,362.7,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-KAR-056,Kargil SC 056,Kargil,Kargil,34.5614,76.1427,3184.3,249,17,175,109,182.7,0.0,road,133.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-LUN-001,Lungnak SC 001,Kargil,Lungnak,33.3922,77.1345,4201.2,978,66,674,424,158.4,0.0,track,569.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-LUN-002,Lungnak SC 002,Kargil,Lungnak,33.1752,77.1535,3281.6,332,22,231,144,121.8,0.0,road,223.6,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-LUN-003,Lungnak SC 003,Kargil,Lungnak,32.9568,77.1071,3972.9,365,25,254,159,203.4,0.0,road,175.1,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SAN-001,Sankoo SC 001,Kargil,Sankoo,34.3467,75.933,3310.1,364,25,249,158,102.5,0.0,road,203.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SAN-002,Sankoo SC 002,Kargil,Sankoo,34.2196,76.0393,3820.7,212,14,147,92,41.7,0.0,road,119.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SAN-003,Sankoo SC 003,Kargil,Sankoo,34.2279,75.9745,4219.0,258,17,180,112,84.9,0.0,track,142.1,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SAN-004,Sankoo SC 004,Kargil,Sankoo,33.9908,76.1242,4291.5,268,18,189,117,50.9,6.0,walk_in,165.8,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SAN-005,Sankoo SC 005,Kargil,Sankoo,34.4705,76.0933,4069.2,231,16,157,100,106.2,0.0,road,100.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SAN-006,Sankoo SC 006,Kargil,Sankoo,34.1349,76.0323,4148.6,240,16,171,105,80.6,0.0,track,136.9,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SAN-007,Sankoo SC 007,Kargil,Sankoo,34.5086,75.9321,2942.3,176,12,120,76,114.1,0.0,road,118.7,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SAN-008,Sankoo SC 008,Kargil,Sankoo,34.3909,75.9297,3507.9,286,19,198,124,69.6,0.0,road,164.2,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SAN-009,Sankoo SC 009,Kargil,Sankoo,34.0961,75.9091,3737.6,577,39,401,251,39.1,0.0,road,362.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SAN-010,Sankoo SC 010,Kargil,Sankoo,34.2501,76.2231,3738.4,1084,73,747,470,84.7,0.0,road,589.8,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SAN-011,Sankoo SC 011,Kargil,Sankoo,34.2402,76.1067,3296.9,207,14,143,90,175.9,0.0,road,87.9,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SAN-012,Sankoo SC 012,Kargil,Sankoo,34.4329,75.8808,3205.2,212,15,148,93,59.3,0.0,road,147.8,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SAN-013,Sankoo SC 013,Kargil,Sankoo,34.2767,76.0362,2976.6,350,24,240,152,141.9,0.0,road,173.9,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SAN-014,Sankoo SC 014,Kargil,Sankoo,34.3342,76.0753,3004.8,378,26,258,164,157.5,0.0,road,167.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SAN-015,Sankoo SC 015,Kargil,Sankoo,34.0694,76.1772,4169.1,166,11,120,73,147.2,0.0,track,94.9,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SAN-016,Sankoo SC 016,Kargil,Sankoo,34.233,75.9449,3965.6,106,7,78,47,121.7,0.0,road,46.3,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SAN-017,Sankoo SC 017,Kargil,Sankoo,34.0836,75.8685,2908.6,337,23,235,147,99.2,0.0,road,170.6,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SAN-018,Sankoo SC 018,Kargil,Sankoo,34.4654,76.0464,3306.8,549,37,383,239,54.9,0.0,road,306.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SAN-019,Sankoo SC 019,Kargil,Sankoo,34.174,75.8867,4204.1,572,39,397,249,185.9,0.0,track,225.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SAN-020,Sankoo SC 020,Kargil,Sankoo,34.51,75.9599,3017.1,300,20,212,131,196.3,0.0,road,199.2,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SAN-021,Sankoo SC 021,Kargil,Sankoo,34.3262,76.0836,3476.2,563,38,392,245,90.8,0.0,road,261.9,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SAN-022,Sankoo SC 022,Kargil,Sankoo,34.1845,76.1765,4037.1,282,19,194,122,108.2,0.0,road,158.8,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SAN-023,Sankoo SC 023,Kargil,Sankoo,34.3279,75.873,3957.0,162,11,111,70,52.3,0.0,road,96.0,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SAN-024,Sankoo SC 024,Kargil,Sankoo,34.3534,76.3575,4248.5,286,19,198,124,26.1,6.0,walk_in,146.9,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-001,Sapi,Kargil,Shargole,34.697,76.4847,3962.4,148,10,101,64,195.2,0.0,track,96.7,FCS-KARGIL,high_reaches_pdf,"named high-reach centre, published figures"
+KAR-SHA-001,Pacharee,Kargil,Shakar-Chiktan,34.3838,76.4824,3962.4,42,3,32,19,109.5,0.0,track,29.1,FCS-KARGIL,high_reaches_pdf,"named high-reach centre, published figures"
+KAR-SHA-002,Shargole SC 002,Kargil,Shargole,34.3142,76.2857,3845.7,397,27,277,173,198.8,0.0,road,157.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-002,Shakar-Chiktan SC 002,Kargil,Shakar-Chiktan,34.4796,76.6147,3218.9,189,13,129,82,194.0,0.0,road,96.1,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-003,Shargole SC 003,Kargil,Shargole,34.2199,76.4731,4210.0,217,15,148,94,155.5,0.0,track,132.3,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-003,Shakar-Chiktan SC 003,Kargil,Shakar-Chiktan,34.5053,76.7135,4147.6,544,37,378,237,114.2,0.0,track,349.8,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-004,Shargole SC 004,Kargil,Shargole,34.8383,76.4642,3954.9,410,28,281,178,41.6,0.0,road,170.1,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-004,Shakar-Chiktan SC 004,Kargil,Shakar-Chiktan,34.4584,76.5239,3322.4,318,22,221,139,208.1,0.0,road,174.2,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-005,Shargole SC 005,Kargil,Shargole,34.3847,76.2681,3914.4,207,14,143,90,128.2,0.0,road,91.8,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-005,Shakar-Chiktan SC 005,Kargil,Shakar-Chiktan,34.5276,76.551,4200.1,378,26,258,164,200.4,0.0,track,175.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-006,Shargole SC 006,Kargil,Shargole,34.4218,76.5111,3977.6,328,22,231,143,26.5,0.0,road,224.9,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-006,Shakar-Chiktan SC 006,Kargil,Shakar-Chiktan,34.5278,76.4886,3700.6,646,44,443,280,87.6,0.0,road,359.3,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-007,Shargole SC 007,Kargil,Shargole,34.4758,76.4641,3164.3,392,27,267,170,78.1,0.0,road,270.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-007,Shakar-Chiktan SC 007,Kargil,Shakar-Chiktan,34.5327,76.3743,3424.7,138,9,97,60,24.5,0.0,road,59.7,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-008,Shargole SC 008,Kargil,Shargole,34.4281,76.6209,4134.7,212,14,147,92,28.6,0.0,track,123.8,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-008,Shakar-Chiktan SC 008,Kargil,Shakar-Chiktan,34.4546,76.5395,3592.1,78,5,55,34,164.4,0.0,road,45.7,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-009,Shargole SC 009,Kargil,Shargole,34.5561,76.1807,3743.3,184,12,129,80,180.7,0.0,road,97.1,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-009,Shakar-Chiktan SC 009,Kargil,Shakar-Chiktan,34.582,76.6279,4015.2,669,45,466,291,179.3,0.0,road,433.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-010,Shargole SC 010,Kargil,Shargole,34.4813,76.3501,3604.0,258,18,180,113,112.1,0.0,road,170.7,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-010,Shakar-Chiktan SC 010,Kargil,Shakar-Chiktan,34.6254,76.385,4189.8,162,11,115,71,24.1,0.0,track,66.0,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-011,Shargole SC 011,Kargil,Shargole,34.4791,76.3462,3229.0,235,16,162,102,159.3,0.0,road,121.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-011,Shakar-Chiktan SC 011,Kargil,Shakar-Chiktan,34.4285,76.5853,3498.3,314,21,217,136,159.5,0.0,road,130.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-012,Shargole SC 012,Kargil,Shargole,34.5599,76.6069,4267.2,263,18,180,114,144.3,6.0,walk_in,146.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-012,Shakar-Chiktan SC 012,Kargil,Shakar-Chiktan,34.4405,76.5312,3651.5,143,10,102,63,154.3,0.0,road,68.0,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-013,Shargole SC 013,Kargil,Shargole,34.5511,76.5172,3902.8,184,12,129,80,200.9,0.0,road,78.2,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-013,Shakar-Chiktan SC 013,Kargil,Shakar-Chiktan,34.6497,76.5587,2929.8,92,6,69,41,199.8,0.0,road,41.6,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-014,Shargole SC 014,Kargil,Shargole,34.4438,76.1729,3297.9,493,33,341,214,54.6,0.0,road,270.1,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-014,Shakar-Chiktan SC 014,Kargil,Shakar-Chiktan,34.3619,76.4894,3250.7,290,20,198,126,88.7,0.0,road,121.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-015,Shargole SC 015,Kargil,Shargole,34.3751,76.3099,3135.6,268,18,189,117,151.1,0.0,road,116.3,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-015,Shakar-Chiktan SC 015,Kargil,Shakar-Chiktan,34.2576,76.5919,3435.1,369,25,258,161,23.7,0.0,road,229.9,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-SHA-016,Shargole SC 016,Kargil,Shargole,34.3123,76.4059,3765.0,369,25,254,160,90.3,0.0,road,179.8,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-TAI-001,Tai-Suru SC 001,Kargil,Tai-Suru,34.3448,76.0275,4187.7,207,14,143,90,14.4,0.0,track,96.2,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-TAI-002,Tai-Suru SC 002,Kargil,Tai-Suru,34.1204,76.0334,3829.0,97,7,65,42,150.6,0.0,road,59.8,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-TAI-003,Tai-Suru SC 003,Kargil,Tai-Suru,33.9981,76.2781,3809.8,346,23,240,150,198.2,0.0,road,165.6,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-TAI-004,Tai-Suru SC 004,Kargil,Tai-Suru,33.8301,76.0487,4027.2,706,48,489,307,202.1,0.0,road,371.8,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-TAI-005,Tai-Suru SC 005,Kargil,Tai-Suru,34.2147,76.188,3637.7,138,9,97,60,113.6,0.0,road,85.0,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-TAI-006,Tai-Suru SC 006,Kargil,Tai-Suru,34.1525,75.7982,3109.0,424,29,291,184,92.2,0.0,road,283.1,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-TAI-007,Tai-Suru SC 007,Kargil,Tai-Suru,34.1625,75.9951,4286.9,342,23,235,148,61.7,6.0,walk_in,180.8,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-TAI-008,Tai-Suru SC 008,Kargil,Tai-Suru,34.2026,76.3162,3913.3,129,9,92,57,25.9,0.0,road,65.2,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-TAI-009,Tai-Suru SC 009,Kargil,Tai-Suru,34.2374,76.0061,4060.7,471,32,328,205,31.9,0.0,road,279.0,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-TAI-010,Tai-Suru SC 010,Kargil,Tai-Suru,34.1235,76.2268,3872.7,328,22,226,142,40.5,0.0,road,152.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-TAI-011,Tai-Suru SC 011,Kargil,Tai-Suru,33.9503,75.904,3003.2,282,19,194,122,25.1,0.0,road,130.0,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-TAI-012,Tai-Suru SC 012,Kargil,Tai-Suru,34.0141,76.2871,4132.9,535,36,369,232,160.4,0.0,track,232.9,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-TAI-013,Tai-Suru SC 013,Kargil,Tai-Suru,34.0724,76.0998,3652.0,304,21,208,132,135.7,0.0,road,145.1,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-TAI-014,Tai-Suru SC 014,Kargil,Tai-Suru,34.2304,76.0115,3237.0,535,36,369,232,197.6,0.0,road,299.8,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-ZAN-001,Thangsoo,Kargil,Zanskar,33.2333,76.8943,3962.4,32,2,23,14,182.2,0.0,track,15.0,FCS-KARGIL,high_reaches_pdf,"named high-reach centre, published figures"
+KAR-ZAN-002,Kargyak,Kargil,Zanskar,33.487,77.037,4267.2,138,9,97,60,127.8,6.0,walk_in,84.8,FCS-KARGIL,high_reaches_pdf,"named high-reach centre, published figures"
+KAR-ZAN-003,Zanskar SC 003,Kargil,Zanskar,33.6093,77.0094,3127.3,143,10,102,63,37.4,0.0,road,85.4,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-ZAN-004,Zanskar SC 004,Kargil,Zanskar,33.4333,76.8977,4197.8,231,16,161,101,21.4,0.0,track,150.0,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-ZAN-005,Zanskar SC 005,Kargil,Zanskar,33.433,76.8784,3609.9,623,42,429,270,90.1,0.0,road,411.1,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-ZAN-006,Zanskar SC 006,Kargil,Zanskar,33.5635,76.8708,4169.2,203,14,143,89,56.2,0.0,track,87.0,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-ZAN-007,Zanskar SC 007,Kargil,Zanskar,33.3734,76.9109,4170.0,346,23,240,150,26.8,0.0,track,238.9,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-ZAN-008,Zanskar SC 008,Kargil,Zanskar,33.5776,76.799,4104.9,775,53,535,337,131.0,0.0,road,504.2,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-ZAN-009,Zanskar SC 009,Kargil,Zanskar,33.6063,76.7979,3297.9,300,20,212,131,19.2,0.0,road,150.2,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-ZAN-010,Zanskar SC 010,Kargil,Zanskar,33.5644,76.9919,3925.7,595,40,415,259,152.2,0.0,road,336.6,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-ZAN-011,Zanskar SC 011,Kargil,Zanskar,33.5769,76.8685,4249.9,203,14,138,88,79.1,6.0,walk_in,83.7,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-ZAN-012,Zanskar SC 012,Kargil,Zanskar,33.4352,76.9135,4128.9,245,17,166,106,130.9,0.0,track,111.1,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-ZAN-013,Zanskar SC 013,Kargil,Zanskar,33.504,76.9273,3895.0,296,20,203,128,150.8,0.0,road,143.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-ZAN-014,Zanskar SC 014,Kargil,Zanskar,33.3727,77.1652,4034.2,235,16,166,103,88.9,0.0,road,129.5,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-ZAN-015,Zanskar SC 015,Kargil,Zanskar,33.6126,76.9621,3212.3,351,24,245,153,124.6,0.0,road,147.3,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+KAR-ZAN-016,Zanskar SC 016,Kargil,Zanskar,33.5519,76.8615,4005.3,134,9,97,59,34.0,0.0,road,94.0,FCS-KARGIL,entitlement_fallback,synthesised within sourced block and district totals
+LEH-CHU-001,Chuchot SC 001,Leh,Chuchot,34.0569,77.6187,3207.5,315,25,215,158,101.6,0.0,road,157.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-CHU-002,Chuchot SC 002,Leh,Chuchot,34.1577,77.7498,4107.0,184,15,128,93,165.6,0.0,road,91.4,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-CHU-003,Chuchot SC 003,Leh,Chuchot,33.9122,77.7206,3499.9,184,14,128,92,81.8,0.0,road,90.9,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-CHU-004,Chuchot SC 004,Leh,Chuchot,34.287,77.5378,3530.6,188,15,128,94,130.1,0.0,road,136.5,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-CHU-005,Chuchot SC 005,Leh,Chuchot,34.0722,77.7538,3946.7,92,7,68,47,168.8,0.0,road,68.1,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-CHU-006,Chuchot SC 006,Leh,Chuchot,33.8316,77.7456,3812.9,108,8,76,54,162.8,0.0,road,65.5,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-CHU-007,Chuchot SC 007,Leh,Chuchot,34.0673,77.7123,3469.3,224,17,156,112,82.6,0.0,road,114.9,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-CHU-008,Chuchot SC 008,Leh,Chuchot,33.8668,77.4914,3014.7,148,12,100,74,191.9,0.0,road,67.9,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-CHU-009,Chuchot SC 009,Leh,Chuchot,33.8775,77.8917,3083.9,343,27,239,173,56.9,0.0,road,165.1,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-CHU-010,Chuchot SC 010,Leh,Chuchot,33.964,77.6236,3517.3,403,32,279,203,48.6,0.0,road,312.9,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-CHU-011,Chuchot SC 011,Leh,Chuchot,34.0527,77.7869,3728.5,116,9,84,59,166.8,0.0,road,66.6,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-CHU-012,Chuchot SC 012,Leh,Chuchot,34.3166,77.3665,4182.1,120,10,84,61,190.9,0.0,track,60.0,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-CHU-013,Chuchot SC 013,Leh,Chuchot,34.2508,77.7332,3004.7,220,17,156,111,77.5,0.0,road,171.9,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-CHU-014,Chuchot SC 014,Leh,Chuchot,34.1474,77.7296,3330.4,570,45,391,286,150.0,0.0,road,442.6,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-CHU-015,Chuchot SC 015,Leh,Chuchot,33.998,77.6294,3189.9,168,13,116,84,153.0,0.0,road,101.1,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-CHU-016,Chuchot SC 016,Leh,Chuchot,34.2451,77.3657,3467.8,296,23,208,149,79.5,0.0,road,168.6,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-CHU-017,Chuchot SC 017,Leh,Chuchot,34.1124,77.373,3863.9,112,9,80,57,11.3,0.0,road,60.5,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-CHU-018,Chuchot SC 018,Leh,Chuchot,34.024,77.7437,3394.6,156,12,112,79,40.2,0.0,road,103.2,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-CHU-019,Chuchot SC 019,Leh,Chuchot,34.1861,77.6451,3542.1,296,23,204,148,36.4,0.0,road,157.4,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-CHU-020,Chuchot SC 020,Leh,Chuchot,34.052,77.7041,3486.0,212,17,144,106,26.0,0.0,road,113.5,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-CHU-021,Chuchot SC 021,Leh,Chuchot,33.8296,77.7475,3229.8,296,23,204,148,52.8,0.0,road,229.4,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-CHU-022,Chuchot SC 022,Leh,Chuchot,34.0696,77.5358,2956.5,248,19,176,125,17.7,0.0,road,117.7,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-CHU-023,Chuchot SC 023,Leh,Chuchot,33.9818,77.3445,3621.4,236,18,164,118,39.9,0.0,road,121.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-CHU-024,Chuchot SC 024,Leh,Chuchot,34.0517,77.5997,3359.4,232,18,160,116,167.6,0.0,road,110.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DIS-001,Waris/Fastan,Leh,Diskit,34.5464,77.6382,3657.6,116,9,84,59,112.0,3.0,walk_in,70.1,FCS-LEH,high_reaches_pdf,"named high-reach centre, published figures"
+LEH-DIS-002,Khardong/Khalsar/Rongdo/Rongjuk/Tsati,Leh,Diskit,34.6847,77.5938,4419.6,459,36,315,230,117.1,6.0,walk_in,328.7,FCS-LEH,high_reaches_pdf,"named high-reach centre, published figures"
+LEH-DIS-003,Udmaroo,Leh,Diskit,34.6707,77.4733,2987.0,164,13,116,83,63.3,0.0,track,106.2,FCS-LEH,high_reaches_pdf,"named high-reach centre, published figures"
+LEH-DIS-004,Changmar,Leh,Diskit,34.4667,77.4725,3048.0,24,2,16,12,79.7,0.0,track,15.6,FCS-LEH,high_reaches_pdf,"named high-reach centre, published figures"
+LEH-DIS-005,Diskit SC 005,Leh,Diskit,34.6625,77.6164,4033.5,216,17,148,108,71.6,0.0,road,134.0,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DIS-006,Diskit SC 006,Leh,Diskit,34.6936,77.4526,3087.1,152,12,108,77,90.6,0.0,road,120.5,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DIS-007,Diskit SC 007,Leh,Diskit,34.4138,77.4736,3208.5,272,21,192,137,68.1,0.0,road,218.9,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DIS-008,Diskit SC 008,Leh,Diskit,34.4785,77.5855,4226.1,192,15,132,96,137.7,0.0,track,120.1,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DIS-009,Diskit SC 009,Leh,Diskit,34.5364,77.57,3992.1,164,13,112,82,106.9,0.0,road,104.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DIS-010,Diskit SC 010,Leh,Diskit,34.4036,77.5644,3886.6,531,42,367,267,55.2,0.0,road,241.7,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DIS-011,Diskit SC 011,Leh,Diskit,34.3171,77.5735,3513.1,196,15,136,98,51.5,0.0,road,140.6,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DIS-012,Diskit SC 012,Leh,Diskit,34.6182,77.6166,3218.8,124,10,88,63,163.9,0.0,road,87.6,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DIS-013,Diskit SC 013,Leh,Diskit,34.5677,77.4655,4111.9,399,31,279,201,199.2,0.0,road,191.7,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DIS-014,Diskit SC 014,Leh,Diskit,34.6157,77.6147,4277.2,435,34,303,219,201.0,6.0,walk_in,217.1,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DIS-015,Diskit SC 015,Leh,Diskit,34.94,77.572,4202.3,148,12,104,75,71.2,0.0,track,70.5,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DIS-016,Diskit SC 016,Leh,Diskit,34.4372,77.7604,3769.7,188,15,132,95,65.9,0.0,road,114.1,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DIS-017,Diskit SC 017,Leh,Diskit,34.4544,77.4427,3138.4,212,17,148,107,185.2,0.0,road,138.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DIS-018,Diskit SC 018,Leh,Diskit,34.3835,77.4671,3384.2,192,15,136,97,191.9,0.0,road,92.7,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DIS-019,Diskit SC 019,Leh,Diskit,34.4378,77.4109,4203.3,124,10,84,62,119.6,0.0,track,97.0,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DIS-020,Diskit SC 020,Leh,Diskit,34.5131,77.6691,3722.1,140,11,100,71,63.6,0.0,road,66.5,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DIS-021,Diskit SC 021,Leh,Diskit,34.5658,77.437,4213.7,603,47,419,303,138.7,0.0,track,305.7,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DIS-022,Diskit SC 022,Leh,Diskit,34.1878,77.5004,3611.3,176,14,120,88,110.5,0.0,road,127.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DIS-023,Diskit SC 023,Leh,Diskit,34.5153,77.5744,3277.1,180,14,128,91,25.8,0.0,road,123.6,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DIS-024,Diskit SC 024,Leh,Diskit,34.5487,77.6521,3860.4,327,26,223,164,113.0,0.0,road,245.1,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DUR-001,Chuchul,Leh,Durbuk,34.1187,78.2679,4419.6,754,59,523,379,99.6,6.0,walk_in,559.4,FCS-LEH,high_reaches_pdf,"named high-reach centre, published figures"
+LEH-DUR-002,Durbuk SC 002,Leh,Durbuk,34.104,78.3331,2963.9,335,26,235,169,11.4,0.0,road,232.1,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DUR-003,Durbuk SC 003,Leh,Durbuk,34.1146,78.3162,3358.3,252,20,176,127,197.3,0.0,road,139.3,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DUR-004,Durbuk SC 004,Leh,Durbuk,33.8943,78.0752,3640.6,319,25,223,161,136.2,0.0,road,225.9,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DUR-005,Durbuk SC 005,Leh,Durbuk,33.8826,78.2037,3831.5,192,15,136,97,50.7,0.0,road,151.3,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DUR-006,Durbuk SC 006,Leh,Durbuk,33.9552,78.2939,3012.5,204,16,140,102,67.2,0.0,road,122.3,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DUR-007,Durbuk SC 007,Leh,Durbuk,34.0385,78.1482,3465.3,546,43,375,274,113.7,0.0,road,305.9,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DUR-008,Durbuk SC 008,Leh,Durbuk,33.9067,78.2389,3807.9,284,22,200,143,38.7,0.0,road,193.0,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DUR-009,Durbuk SC 009,Leh,Durbuk,34.1161,78.2415,3885.2,355,28,243,178,24.4,0.0,road,190.5,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DUR-010,Durbuk SC 010,Leh,Durbuk,34.049,78.1198,3435.3,172,13,120,86,68.5,0.0,road,97.6,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DUR-011,Durbuk SC 011,Leh,Durbuk,33.7223,78.1102,3486.6,208,16,144,104,100.9,0.0,road,120.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DUR-012,Durbuk SC 012,Leh,Durbuk,33.8407,78.1833,3210.9,387,30,271,195,146.0,0.0,road,289.9,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DUR-013,Durbuk SC 013,Leh,Durbuk,34.0561,77.9821,3337.8,240,19,164,120,145.2,0.0,road,170.6,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DUR-014,Durbuk SC 014,Leh,Durbuk,33.8644,78.3582,3677.0,132,10,92,66,22.1,0.0,road,99.0,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DUR-015,Durbuk SC 015,Leh,Durbuk,34.0622,78.2666,3031.9,152,12,108,77,66.1,0.0,road,69.5,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DUR-016,Durbuk SC 016,Leh,Durbuk,34.0148,78.1483,3361.1,224,17,156,112,175.9,0.0,road,115.0,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DUR-017,Durbuk SC 017,Leh,Durbuk,34.0216,78.2774,3603.3,467,36,323,234,121.1,0.0,road,360.2,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DUR-018,Durbuk SC 018,Leh,Durbuk,33.9875,78.2286,3954.9,292,23,204,147,27.6,0.0,road,193.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DUR-019,Durbuk SC 019,Leh,Durbuk,33.8692,78.4658,3140.0,164,13,112,82,164.5,0.0,road,128.1,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DUR-020,Durbuk SC 020,Leh,Durbuk,34.0579,78.2939,3619.2,228,18,160,115,46.5,0.0,road,134.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DUR-021,Durbuk SC 021,Leh,Durbuk,34.1909,78.5348,3979.1,236,19,164,119,172.4,0.0,road,124.0,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DUR-022,Durbuk SC 022,Leh,Durbuk,34.0134,78.4228,4180.3,108,8,76,54,189.0,0.0,road,73.0,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DUR-023,Durbuk SC 023,Leh,Durbuk,33.9011,77.9091,3410.5,228,18,156,114,158.7,0.0,road,119.1,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-DUR-024,Durbuk SC 024,Leh,Durbuk,34.1346,78.115,4105.6,196,15,140,99,138.5,0.0,road,108.6,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-001,Kharu SC 001,Leh,Kharu,33.8037,77.7362,3670.3,435,34,303,219,78.9,0.0,road,202.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-001,Domkhar Phoo,Leh,Khaltse,34.1503,76.8681,3017.5,88,7,64,45,121.8,0.0,track,62.6,FCS-LEH,high_reaches_pdf,"named high-reach centre, published figures"
+LEH-KHA-002,Kharu SC 002,Leh,Kharu,33.7879,77.6789,3320.9,228,18,160,115,141.0,0.0,road,111.5,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-002,Kanji,Leh,Khaltse,34.2397,76.8241,3749.0,100,8,68,50,108.5,0.0,track,77.1,FCS-LEH,high_reaches_pdf,"named high-reach centre, published figures"
+LEH-KHA-003,Kharu SC 003,Leh,Kharu,33.8847,77.7439,3683.8,347,27,239,174,32.4,0.0,road,268.7,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-003,Fotoksar,Leh,Khaltse,34.3221,76.8598,4267.2,116,9,84,59,70.7,6.0,walk_in,87.7,FCS-LEH,high_reaches_pdf,"named high-reach centre, published figures"
+LEH-KHA-004,Kharu SC 004,Leh,Kharu,33.9185,77.6489,3090.5,208,16,148,105,197.9,0.0,road,164.2,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-004,Youlchung,Leh,Khaltse,34.2983,77.011,4267.2,60,5,40,30,152.8,6.0,walk_in,39.5,FCS-LEH,high_reaches_pdf,"named high-reach centre, published figures"
+LEH-KHA-005,Kharu SC 005,Leh,Kharu,34.012,77.7445,3323.1,244,19,172,123,194.7,0.0,road,195.0,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-005,Lingshet,Leh,Khaltse,34.356,76.9979,4236.7,399,31,275,200,175.2,6.0,walk_in,290.3,FCS-LEH,high_reaches_pdf,"named high-reach centre, published figures"
+LEH-KHA-006,Kharu SC 006,Leh,Kharu,33.8653,77.8478,3098.3,144,11,104,73,131.3,0.0,road,83.2,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-006,Neeraks,Leh,Khaltse,34.2783,76.8055,3596.6,40,3,28,20,53.9,0.0,track,20.6,FCS-LEH,high_reaches_pdf,"named high-reach centre, published figures"
+LEH-KHA-007,Kharu SC 007,Leh,Kharu,33.9194,77.7613,3526.5,92,7,64,46,170.3,0.0,road,72.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-007,Dipling,Leh,Khaltse,34.2885,76.7694,3810.0,60,5,40,30,64.8,0.0,track,44.7,FCS-LEH,high_reaches_pdf,"named high-reach centre, published figures"
+LEH-KHA-008,Kharu SC 008,Leh,Kharu,34.1218,77.8424,3707.3,192,15,136,97,151.3,0.0,road,149.9,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-008,Khaltse SC 008,Leh,Khaltse,34.3517,76.8274,2971.0,112,9,76,56,48.8,0.0,road,60.2,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-009,Kharu SC 009,Leh,Kharu,34.0037,77.5754,3117.7,244,19,172,123,174.5,0.0,road,138.6,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-009,Khaltse SC 009,Leh,Khaltse,34.3079,77.0342,3788.9,264,21,184,133,25.2,0.0,road,159.1,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-010,Kharu SC 010,Leh,Kharu,33.9011,77.9189,3326.5,188,15,132,95,84.4,0.0,road,124.5,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-010,Khaltse SC 010,Leh,Khaltse,34.5029,76.9891,3785.3,132,10,92,66,78.3,0.0,road,87.5,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-011,Kharu SC 011,Leh,Kharu,33.9293,77.7717,3647.5,300,23,208,150,132.5,0.0,road,201.6,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-011,Khaltse SC 011,Leh,Khaltse,34.149,76.7147,2904.4,204,16,140,102,160.2,0.0,road,115.0,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-012,Kharu SC 012,Leh,Kharu,33.9159,77.5492,4228.3,164,13,112,82,89.1,0.0,track,83.9,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-012,Khaltse SC 012,Leh,Khaltse,34.3633,77.0374,3576.4,296,23,208,149,153.3,0.0,road,220.3,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-013,Kharu SC 013,Leh,Kharu,33.7152,77.5984,3664.4,124,10,88,63,57.5,0.0,road,90.7,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-013,Khaltse SC 013,Leh,Khaltse,34.2043,76.9683,2941.8,276,22,188,138,72.9,0.0,road,181.6,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-014,Kharu SC 014,Leh,Kharu,33.7669,77.7649,2940.0,120,9,84,60,207.9,0.0,road,79.7,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-014,Khaltse SC 014,Leh,Khaltse,34.2297,76.9591,3774.8,319,25,223,161,146.0,0.0,road,251.9,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-015,Kharu SC 015,Leh,Kharu,34.0515,77.7873,3746.3,311,24,219,157,19.1,0.0,road,176.6,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-015,Khaltse SC 015,Leh,Khaltse,34.3218,77.035,3045.6,128,10,92,65,136.8,0.0,road,71.2,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-016,Kharu SC 016,Leh,Kharu,34.0024,77.4906,4031.0,160,13,112,81,34.1,0.0,road,114.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-016,Khaltse SC 016,Leh,Khaltse,34.1951,77.051,4057.2,311,24,215,156,114.8,0.0,road,216.9,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-017,Kharu SC 017,Leh,Kharu,33.981,77.8504,3299.1,232,18,164,117,195.8,0.0,road,142.3,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-017,Khaltse SC 017,Leh,Khaltse,34.4302,77.0786,3936.3,315,25,215,158,183.3,0.0,road,159.2,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-018,Kharu SC 018,Leh,Kharu,33.7927,77.8037,3963.3,124,10,84,62,186.3,0.0,road,61.4,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-018,Khaltse SC 018,Leh,Khaltse,34.2292,76.8198,3053.3,355,28,243,178,71.9,0.0,road,181.6,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-019,Kharu SC 019,Leh,Kharu,34.0893,77.6914,3008.7,156,12,112,79,194.7,0.0,road,94.4,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-019,Khaltse SC 019,Leh,Khaltse,34.1047,76.8615,3037.4,335,26,231,168,49.9,0.0,road,211.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-020,Kharu SC 020,Leh,Kharu,33.8978,77.8785,3392.1,228,18,160,115,188.4,0.0,road,112.9,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-020,Khaltse SC 020,Leh,Khaltse,34.4074,76.9527,3925.5,128,10,92,65,90.9,0.0,road,99.5,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-021,Kharu SC 021,Leh,Kharu,33.6294,77.6672,3394.5,375,29,263,189,142.3,0.0,road,224.3,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-021,Khaltse SC 021,Leh,Khaltse,34.3176,76.8507,3930.9,76,6,56,39,199.9,0.0,road,48.0,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-022,Kharu SC 022,Leh,Kharu,33.7891,77.7058,3525.8,144,11,100,72,176.6,0.0,road,77.5,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-022,Khaltse SC 022,Leh,Khaltse,34.2073,76.6724,4253.9,272,21,192,137,170.1,6.0,walk_in,176.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-023,Kharu SC 023,Leh,Kharu,34.1148,77.8319,4031.8,120,9,84,60,146.7,0.0,road,57.0,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-023,Khaltse SC 023,Leh,Khaltse,34.4583,76.9038,3954.6,475,37,327,238,191.1,0.0,road,372.6,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-KHA-024,Kharu SC 024,Leh,Kharu,33.7945,77.6337,2999.5,228,18,160,115,27.2,0.0,road,115.1,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-LEH-001,Sku/Markha/Hankar,Leh,Leh,34.1752,77.4603,3535.7,168,13,120,85,179.6,24.0,walk_in,121.0,FCS-LEH,high_reaches_pdf,"named high-reach centre, published figures"
+LEH-LEH-002,Leh SC 002,Leh,Leh,34.2013,77.614,4010.9,184,14,128,92,174.6,0.0,road,123.4,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-LEH-003,Leh SC 003,Leh,Leh,34.3345,77.5485,3609.8,471,37,327,237,20.4,0.0,road,370.5,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-LEH-004,Leh SC 004,Leh,Leh,34.3204,77.711,3207.7,136,11,92,68,209.8,0.0,road,107.1,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-LEH-005,Leh SC 005,Leh,Leh,33.9335,77.5679,4012.8,188,15,128,94,57.9,0.0,road,115.6,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-LEH-006,Leh SC 006,Leh,Leh,34.2058,77.5435,3873.3,232,18,160,116,166.5,0.0,road,137.3,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-LEH-007,Leh SC 007,Leh,Leh,34.1231,77.7622,3508.3,220,17,152,110,157.6,0.0,road,163.6,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-LEH-008,Leh SC 008,Leh,Leh,34.3219,77.526,4289.7,172,14,120,87,71.3,6.0,walk_in,79.6,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-LEH-009,Leh SC 009,Leh,Leh,33.9896,77.504,2907.1,351,28,243,177,36.8,0.0,road,250.6,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-LEH-010,Leh SC 010,Leh,Leh,34.1889,77.5036,3263.7,208,16,144,104,197.9,0.0,road,154.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-LEH-011,Leh SC 011,Leh,Leh,34.3126,77.4823,3158.3,88,7,64,45,161.0,0.0,road,68.5,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-LEH-012,Leh SC 012,Leh,Leh,33.9906,77.6897,3388.6,399,31,279,201,141.1,0.0,road,183.7,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-LEH-013,Leh SC 013,Leh,Leh,34.1394,77.6815,4231.5,518,41,355,260,99.3,0.0,track,345.4,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-LEH-014,Leh SC 014,Leh,Leh,34.1322,77.619,2977.9,184,15,128,93,20.3,0.0,road,110.1,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-LEH-015,Leh SC 015,Leh,Leh,34.2704,77.5835,3807.6,439,34,303,220,131.1,0.0,road,208.6,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-LEH-016,Leh SC 016,Leh,Leh,34.2325,77.4866,2989.5,188,15,128,94,46.9,0.0,road,137.0,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-LEH-017,Leh SC 017,Leh,Leh,34.2157,77.5519,3575.1,152,12,104,76,86.9,0.0,road,90.3,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-LEH-018,Leh SC 018,Leh,Leh,33.9208,77.4816,3738.0,156,12,112,79,204.2,0.0,road,102.9,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-LEH-019,Leh SC 019,Leh,Leh,34.2132,77.5913,3421.4,495,39,343,249,124.1,0.0,road,287.7,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-LEH-020,Leh SC 020,Leh,Leh,34.1345,77.3635,3379.5,439,34,307,221,85.3,0.0,road,245.2,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-LEH-021,Leh SC 021,Leh,Leh,34.1354,77.5695,3059.4,323,25,227,163,124.5,0.0,road,238.4,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-LEH-022,Leh SC 022,Leh,Leh,33.9248,77.5799,3986.2,152,12,104,76,38.0,0.0,road,112.4,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-LEH-023,Leh SC 023,Leh,Leh,34.1187,77.4643,3993.4,339,27,235,171,132.5,0.0,road,171.5,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-LEH-024,Leh SC 024,Leh,Leh,34.0201,77.4981,3710.7,144,11,104,73,112.0,0.0,road,91.6,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-NYO-001,Kharnak,Leh,Nyoma,33.2883,78.6766,4572.0,68,5,48,34,177.9,6.0,walk_in,33.0,FCS-LEH,high_reaches_pdf,"named high-reach centre, published figures"
+LEH-NYO-002,Demjok,Leh,Nyoma,33.0537,78.7626,4114.8,80,6,60,41,79.9,0.0,track,58.3,FCS-LEH,high_reaches_pdf,"named high-reach centre, published figures"
+LEH-NYO-003,Sriyul,Leh,Nyoma,33.0488,78.5613,4541.5,88,7,60,44,9.8,3.0,walk_in,66.4,FCS-LEH,high_reaches_pdf,"named high-reach centre, published figures"
+LEH-NYO-004,Tsaga,Leh,Nyoma,33.2883,78.6091,3962.4,84,7,60,43,205.1,0.0,track,46.5,FCS-LEH,high_reaches_pdf,"named high-reach centre, published figures"
+LEH-NYO-005,Teri,Leh,Nyoma,33.3019,78.7217,4114.8,72,6,48,36,19.3,0.0,track,42.8,FCS-LEH,high_reaches_pdf,"named high-reach centre, published figures"
+LEH-NYO-006,Rellay Eching,Leh,Nyoma,33.1042,78.7832,4114.8,24,2,20,13,76.2,0.0,track,19.9,FCS-LEH,high_reaches_pdf,"named high-reach centre, published figures"
+LEH-NYO-007,Koyul,Leh,Nyoma,33.1482,78.7039,4486.0,403,32,275,202,161.2,6.0,walk_in,229.7,FCS-LEH,high_reaches_pdf,"named high-reach centre, published figures"
+LEH-NYO-008,Korzok/Tegazung,Leh,Nyoma,33.2948,78.4447,4419.6,459,36,315,230,84.0,6.0,walk_in,307.4,FCS-LEH,high_reaches_pdf,"named high-reach centre, published figures"
+LEH-NYO-009,Nyoma SC 009,Leh,Nyoma,33.2194,78.69,3340.3,248,19,172,124,174.0,0.0,road,174.1,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-NYO-010,Nyoma SC 010,Leh,Nyoma,33.3567,78.7045,2977.1,188,15,132,95,116.6,0.0,road,125.3,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-NYO-011,Nyoma SC 011,Leh,Nyoma,33.205,78.8097,4126.8,399,31,275,200,162.0,0.0,road,318.4,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-NYO-012,Nyoma SC 012,Leh,Nyoma,33.2213,78.454,3090.7,104,8,76,53,128.2,0.0,road,50.0,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-NYO-013,Nyoma SC 013,Leh,Nyoma,33.1247,78.6449,4130.9,160,12,112,80,108.0,0.0,road,78.0,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-NYO-014,Nyoma SC 014,Leh,Nyoma,33.2798,78.4875,3380.4,228,18,160,115,39.0,0.0,road,182.9,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-NYO-015,Nyoma SC 015,Leh,Nyoma,33.1424,78.658,3870.5,156,12,108,78,146.2,0.0,road,101.1,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-NYO-016,Nyoma SC 016,Leh,Nyoma,33.1317,78.6303,3187.2,268,21,184,134,55.2,0.0,road,155.5,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-NYO-017,Nyoma SC 017,Leh,Nyoma,33.2974,78.5183,4194.1,228,18,160,115,141.9,0.0,track,179.3,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-NYO-018,Nyoma SC 018,Leh,Nyoma,33.0216,78.7076,4229.4,204,16,144,103,121.3,0.0,track,158.3,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-NYO-019,Nyoma SC 019,Leh,Nyoma,33.1136,78.5479,2941.2,679,53,471,341,126.2,0.0,road,517.6,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-NYO-020,Nyoma SC 020,Leh,Nyoma,33.2642,78.7058,3325.1,148,12,100,74,62.0,0.0,road,68.1,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-NYO-021,Nyoma SC 021,Leh,Nyoma,33.1944,78.6409,3092.7,204,16,140,102,158.4,0.0,road,120.9,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-NYO-022,Nyoma SC 022,Leh,Nyoma,33.392,78.4855,3456.5,284,22,200,143,73.5,0.0,road,212.0,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-NYO-023,Nyoma SC 023,Leh,Nyoma,33.0888,78.7708,3848.9,164,13,112,82,149.2,0.0,road,98.0,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-NYO-024,Nyoma SC 024,Leh,Nyoma,32.8955,78.7682,3010.4,244,19,168,122,52.8,0.0,road,168.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-PAN-001,Panamik SC 001,Leh,Panamik,34.8087,77.497,3230.5,184,15,128,93,72.7,0.0,road,142.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-PAN-002,Panamik SC 002,Leh,Panamik,34.8282,77.5185,3465.9,168,13,120,85,54.6,0.0,road,135.0,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-PAN-003,Panamik SC 003,Leh,Panamik,34.7857,77.5935,3407.8,144,11,100,72,85.2,0.0,road,95.4,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-PAN-004,Panamik SC 004,Leh,Panamik,34.755,77.5587,3902.9,292,23,204,147,125.4,0.0,road,191.4,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-PAN-005,Panamik SC 005,Leh,Panamik,34.8438,77.355,3777.7,252,20,172,126,197.9,0.0,road,114.7,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-PAN-006,Panamik SC 006,Leh,Panamik,34.6623,77.7442,4163.0,379,30,263,191,71.7,0.0,road,235.2,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-PAN-007,Panamik SC 007,Leh,Panamik,34.9423,77.5378,3214.9,188,15,132,95,134.6,0.0,road,104.2,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-PAN-008,Panamik SC 008,Leh,Panamik,34.612,77.4263,3800.6,411,32,287,207,155.3,0.0,road,195.3,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-PAN-009,Panamik SC 009,Leh,Panamik,34.8652,77.5602,3478.4,244,19,172,123,152.8,0.0,road,164.1,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-PAN-010,Panamik SC 010,Leh,Panamik,34.8307,77.412,3542.5,180,14,128,91,186.1,0.0,road,84.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-PAN-011,Panamik SC 011,Leh,Panamik,34.7839,77.5296,3061.9,284,22,196,142,139.8,0.0,road,190.4,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-PAN-012,Panamik SC 012,Leh,Panamik,34.8347,77.5721,4138.1,268,21,188,135,152.3,0.0,road,212.5,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-PAN-013,Panamik SC 013,Leh,Panamik,34.5734,77.4646,3703.0,260,20,184,131,171.4,0.0,road,156.1,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-PAN-014,Panamik SC 014,Leh,Panamik,34.8647,77.5876,3921.5,164,13,112,82,24.7,0.0,road,111.4,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-PAN-015,Panamik SC 015,Leh,Panamik,34.7013,77.4494,3300.1,220,17,152,110,64.7,0.0,road,99.7,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-PAN-016,Panamik SC 016,Leh,Panamik,34.6833,77.451,3225.2,212,17,144,106,181.7,0.0,road,121.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-PAN-017,Panamik SC 017,Leh,Panamik,34.9473,77.6355,3801.7,319,25,219,160,46.5,0.0,road,156.4,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-PAN-018,Panamik SC 018,Leh,Panamik,35.0726,77.4173,4107.3,411,32,283,206,18.2,0.0,road,222.0,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-PAN-019,Panamik SC 019,Leh,Panamik,34.6708,77.4322,3891.0,335,26,231,168,184.4,0.0,road,154.1,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-PAN-020,Panamik SC 020,Leh,Panamik,34.792,77.3603,3839.2,319,25,223,161,200.4,0.0,road,200.3,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-PAN-021,Panamik SC 021,Leh,Panamik,34.8714,77.5085,2943.0,379,30,259,190,185.8,0.0,road,274.4,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-PAN-022,Panamik SC 022,Leh,Panamik,34.7333,77.5181,3017.1,399,31,279,201,31.8,0.0,road,283.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-PAN-023,Panamik SC 023,Leh,Panamik,35.057,77.3755,3483.6,192,15,136,97,40.8,0.0,road,154.1,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-SAS-001,Saspol SC 001,Leh,Saspol,34.0617,76.9858,3023.1,136,11,92,68,189.9,0.0,road,104.1,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-SAS-002,Saspol SC 002,Leh,Saspol,34.1466,77.1641,4272.1,248,19,172,124,120.8,6.0,walk_in,173.0,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-SAS-003,Saspol SC 003,Leh,Saspol,34.3195,77.2334,3526.3,455,36,311,228,149.2,0.0,road,326.5,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-SAS-004,Saspol SC 004,Leh,Saspol,34.1437,77.0097,2977.4,132,10,92,66,194.6,0.0,road,86.3,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-SAS-005,Saspol SC 005,Leh,Saspol,33.9098,77.2454,3507.6,148,12,104,75,21.6,0.0,road,68.4,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-SAS-006,Saspol SC 006,Leh,Saspol,34.1624,77.2684,3916.4,236,19,164,119,87.1,0.0,road,170.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-SAS-007,Saspol SC 007,Leh,Saspol,34.2983,77.3929,2937.0,180,14,124,90,32.8,0.0,road,119.7,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-SAS-008,Saspol SC 008,Leh,Saspol,34.2663,77.2212,3724.4,359,28,251,181,86.8,0.0,road,281.1,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-SAS-009,Saspol SC 009,Leh,Saspol,34.461,77.1064,3731.5,240,19,164,120,101.7,0.0,road,123.7,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-SAS-010,Saspol SC 010,Leh,Saspol,34.3024,77.2903,4047.8,335,26,235,169,21.4,0.0,road,262.3,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-SAS-011,Saspol SC 011,Leh,Saspol,34.1643,77.1463,4088.3,264,21,180,132,59.7,0.0,road,133.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-SAS-012,Saspol SC 012,Leh,Saspol,34.3093,77.078,3023.3,276,22,192,139,201.6,0.0,road,131.4,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-SAS-013,Saspol SC 013,Leh,Saspol,34.3409,77.0396,3986.7,136,11,92,68,106.8,0.0,road,91.3,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-SAS-014,Saspol SC 014,Leh,Saspol,33.951,77.0724,2932.2,172,14,120,87,106.8,0.0,road,98.0,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-SAS-015,Saspol SC 015,Leh,Saspol,34.3017,77.1782,3417.9,96,7,68,48,169.4,0.0,road,61.1,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-SAS-016,Saspol SC 016,Leh,Saspol,34.0296,77.0563,3552.9,164,13,112,82,174.9,0.0,road,95.5,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-SAS-017,Saspol SC 017,Leh,Saspol,34.0777,77.0989,4016.9,180,14,124,90,38.2,0.0,road,92.4,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-SAS-018,Saspol SC 018,Leh,Saspol,34.1815,77.0064,3012.8,268,21,188,135,197.3,0.0,road,202.5,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-SAS-019,Saspol SC 019,Leh,Saspol,34.1123,76.8984,3191.9,136,11,96,69,53.3,0.0,road,100.9,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-SAS-020,Saspol SC 020,Leh,Saspol,34.2581,77.0393,2996.0,511,40,355,257,73.7,0.0,road,282.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-SAS-021,Saspol SC 021,Leh,Saspol,34.1706,77.2343,4114.7,399,31,275,200,145.3,0.0,road,226.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-SAS-022,Saspol SC 022,Leh,Saspol,34.2441,77.2349,3341.0,144,11,104,73,142.5,0.0,road,104.8,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals
+LEH-SAS-023,Saspol SC 023,Leh,Saspol,34.2105,77.0304,3475.2,100,8,72,51,186.2,0.0,road,62.2,FCS-LEH,entitlement_fallback,synthesised within sourced block and district totals

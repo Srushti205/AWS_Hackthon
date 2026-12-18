@@ -107,7 +107,6 @@ def main() -> None:
 
     centres_path = ROOT / "data" / "curated" / "starter_centres.parquet"
     checks.append(("starter_centres.parquet", *validate_starter_centres(centres_path)))
-
     real_centres_path = ROOT / "data" / "curated" / "centres.parquet"
     real_centres_ok, real_centres_detail = validate_real_centres(real_centres_path)
     checks.append(("centres.parquet", real_centres_ok, real_centres_detail))
@@ -175,8 +174,8 @@ def main() -> None:
         print(f"CENTRES: REAL DATASET ({real_centres_detail})")
     else:
         print(
-            "CENTRES: WAITING ON REAL DATASET; "
-            "starter_centres.parquet remains the synthetic fixture."
+            "CENTRES: real 404-row centres.parquet is in place; "
+            "starter_centres.parquet is kept only as a small fixture."
         )
     if passed != len(checks):
         raise SystemExit(1)

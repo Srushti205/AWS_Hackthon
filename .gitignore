@@ -10,3 +10,5 @@ __pycache__/
 data/raw/*
 !data/raw/.gitkeep
 !data/raw/high_reaches_manual.csv
+!data/raw/dgre_avalanche.csv
+!data/raw/dgre_avalanche.metadata.json

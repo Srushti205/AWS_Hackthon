@@ -284,11 +284,63 @@ def run_backtest() -> dict:
             "30 / 70 / 130-day fallback until stronger evidence is available."
         )
 
+    # Paired leave-one-out significance. With a handful of winters a lower
+    # mean CRPS can easily be noise, so report the paired t statistic next to
+    # it and let the reader see which comparisons the record actually supports.
+    significance: dict[str, dict[str, dict[str, float | int | bool]]] = {}
+    for target in ("duration", "start"):
+        model_scores = np.array(
+            [w[f"model_{target}_crps"] for w in per_winter], dtype=float
+        )
+        significance[target] = {}
+        for key, prefix in (
+            ("last_winter_repeats", "last_winter"),
+            ("long_run_mean_135", "mean_135"),
+            ("official_calendar_30_nov_to_15_apr", "official_calendar"),
+        ):
+            baseline = np.array(
+                [w[f"{prefix}_{target}_crps"] for w in per_winter], dtype=float
+            )
+            diff = model_scores - baseline
+            se = float(diff.std(ddof=1) / np.sqrt(len(diff))) if len(diff) > 1 else 0.0
+            t_stat = float(diff.mean() / se) if se else float("nan")
+            significance[target][key] = {
+                "mean_crps_difference": round(float(diff.mean()), 2),
+                "standard_error": round(se, 2),
+                "t_statistic": round(t_stat, 2),
+                "winters_model_better": int((diff < 0).sum()),
+                "winters_compared": int(len(diff)),
+                "significant_at_2_se": bool(abs(t_stat) >= 2.0),
+            }
+
+    caveats = [
+        f"The record is {len(complete)} winters. Every figure here rests on that, "
+        "and a single winter moves the averages.",
+        "The model is significantly better than the official calendar and the "
+        "long-run mean on duration, and than persistence on start date. Its "
+        "duration edge over persistence is real on average but not significant "
+        "at this sample size - see the significance block.",
+        "Duration is modelled as a log-linear trend on closure year, because "
+        "closures have shortened from 117 days to 33 across the record as BRO's "
+        "snow-clearance capability improved. If that capability stops improving, "
+        "or a winter breaks the pattern, the model will read short. Watch the "
+        "first closure of each season against the predicted interval.",
+        "The trend's central estimate is floored at 25 days, since the pass still "
+        "has to be cleared and the fastest clearance on record is 15 days. The "
+        "floor begins to bind from roughly 2027.",
+        "Closures are modelled as one episode per winter. In 2023-24 the highway "
+        "shut again for about 10 days in late April after avalanches, which this "
+        "does not represent.",
+        "Durations reported at 200 days mean 'at least 200', not exactly 200.",
+    ]
+
     return {
         "complete_winter_count": len(complete),
         "overall_metrics": overall,
+        "significance": significance,
         "per_winter": per_winter,
         "verdict": verdict,
+        "caveats": caveats,
     }
 
 

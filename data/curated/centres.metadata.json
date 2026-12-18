@@ -1,0 +1,42 @@
+{
+  "rows": 404,
+  "sourced": {
+    "total_centres": 404,
+    "kargil_centres": 191,
+    "leh_centres": 213,
+    "district_totals": {
+      "Kargil": {
+        "cards": 27001,
+        "souls": 124574
+      },
+      "Leh": {
+        "cards": 25584,
+        "souls": 102083
+      }
+    },
+    "kargil_category_card_split": {
+      "aay": 4120,
+      "phh": 13206,
+      "npnh": 9092
+    },
+    "pony_sale_outlets": 26,
+    "snowbound_centres": {
+      "Kargil": 25,
+      "Leh": 9
+    },
+    "named_high_reach_centres": 31
+  },
+  "synthesised": [
+    "Names of centres not on the high-reach list",
+    "Allocation of cards and souls to individual centres within a block",
+    "Storage capacity, road distance, coordinates (block centroid plus jitter)",
+    "Leh's split of centres across its 9 circles (not published)",
+    "Leh's AAY/PHH/NPHH split, borrowed from Kargil's published ratio",
+    "Walk hours for pony outlets without a published time (6.0h)"
+  ],
+  "known_discrepancies": [
+    "Centre counts wobble across sources: 191, 192 and 193 for Kargil; 213 and 216 for Leh. 191 + 213 = 404 is used because it reconciles to the published UT total.",
+    "District beneficiary totals differ between the 2022 departmental PDF (2,23,064 souls) and the current UT page (2,26,657). The latter is used."
+  ],
+  "seed": 2026
+}

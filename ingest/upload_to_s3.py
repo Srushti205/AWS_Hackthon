@@ -23,6 +23,9 @@ def planned_uploads() -> tuple[list[tuple[Path, str]], list[str]]:
             uploads.append((path, key))
 
     required = [
+        # The model's weather input. This was missing from the plan, which
+        # would have left the bucket unable to refit the closure model.
+        (CURATED_DIR / "zojila_weather.parquet", "curated/zojila_weather.parquet"),
         (CURATED_DIR / "winters.parquet", "curated/winters.parquet"),
         (CURATED_DIR / "closures.csv", "curated/closures.csv"),
         (REPORT_PATH, "curated/validation_report.json"),
@@ -32,13 +35,20 @@ def planned_uploads() -> tuple[list[tuple[Path, str]], list[str]]:
             raise FileNotFoundError(f"Required upload source is missing: {path}")
         uploads.append((path, key))
 
-    centres_path = CURATED_DIR / "centres.parquet"
-    if centres_path.is_file():
-        uploads.append((centres_path, "curated/centres.parquet"))
-    else:
-        warnings.append(
-            f"Skipping optional centre dataset; not found: {centres_path}"
-        )
+    # Everything downstream consumes one of these. Provenance files ride along
+    # deliberately: D displays them, so they have to reach the bucket too.
+    optional = [
+        (CURATED_DIR / "centres.parquet", "curated/centres.parquet"),
+        (CURATED_DIR / "centres.csv", "curated/centres.csv"),
+        (CURATED_DIR / "centres_provenance.csv", "curated/centres_provenance.csv"),
+        (CURATED_DIR / "centres.metadata.json", "curated/centres.metadata.json"),
+        (CURATED_DIR / "winters.csv", "curated/winters.csv"),
+    ]
+    for path, key in optional:
+        if path.is_file():
+            uploads.append((path, key))
+        else:
+            warnings.append(f"Skipping optional dataset; not found: {path}")
     return uploads, warnings
 
 
