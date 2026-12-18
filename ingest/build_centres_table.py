@@ -119,8 +119,25 @@ CIRCLE_ALIAS = {
 }
 
 
-def _slug(text: str) -> str:
-    return "".join(c for c in text.upper() if c.isalnum())[:3]
+def _slug(text: str, length: int = 3) -> str:
+    return "".join(c for c in text.upper() if c.isalnum())[:length]
+
+
+def _unique_slugs(names: list[str]) -> dict[str, str]:
+    """Map each unit name to a slug that is unique within its district.
+
+    Three characters is not enough: Shargole and Shakar-Chiktan both reduce to
+    SHA, and Khaltse and Kharu both to KHA. A collision there is not cosmetic -
+    the centre_id is the key every downstream dict is built on, so two units
+    sharing a slug silently collapses 38 centres out of the engine entirely.
+    This lengthens the slug until the whole set is distinct, and gives up with
+    a numeric suffix rather than returning anything ambiguous.
+    """
+    for length in range(3, 13):
+        slugs = {name: _slug(name, length) for name in names}
+        if len(set(slugs.values())) == len(names):
+            return slugs
+    return {name: f"{_slug(name, 3)}{i:02d}" for i, name in enumerate(names)}
 
 
 def load_high_reaches() -> pd.DataFrame:
@@ -165,13 +182,20 @@ def build() -> pd.DataFrame:
         circle = CIRCLE_ALIAS.get(circle, circle)
         named.setdefault((r["district"], circle), []).append(r)
 
+    slug_by_unit: dict[str, str] = {}
+    for district in ("Kargil", "Leh"):
+        units = [unit for d, unit, *_ in plan if d == district]
+        slug_by_unit.update(
+            {f"{district}|{unit}": slug for unit, slug in _unique_slugs(units).items()}
+        )
+
     seq = 0
     for district, unit, n_centres, lat, lon in plan:
         pool = named.pop((district, unit), [])
         for i in range(n_centres):
             seq += 1
             real = pool[i] if i < len(pool) else None
-            cid = f"{district[:3].upper()}-{_slug(unit)}-{i + 1:03d}"
+            cid = f"{district[:3].upper()}-{slug_by_unit[f'{district}|{unit}']}-{i + 1:03d}"
             rows.append(
                 {
                     "centre_id": cid,
@@ -280,7 +304,14 @@ def build() -> pd.DataFrame:
         "road_distance_km", "walk_hours", "access_class",
         "storage_capacity_mt", "depot", "data_source", "data_basis",
     ]
-    return df[cols].sort_values("centre_id").reset_index(drop=True)
+    out = df[cols].sort_values("centre_id").reset_index(drop=True)
+    duplicates = out["centre_id"].duplicated().sum()
+    if duplicates:
+        raise AssertionError(
+            f"{duplicates} duplicate centre_id values; downstream dicts are keyed "
+            "on this, so the table must not ship"
+        )
+    return out
 
 
 def main() -> None:

@@ -63,6 +63,11 @@ def validate_real_centres(path: Path) -> tuple[bool, str]:
     frame = pd.read_parquet(path)
     if frame.empty:
         return False, "no centre rows"
+    duplicate_ids = int(frame["centre_id"].duplicated().sum())
+    if duplicate_ids:
+        # Every downstream dict is keyed on centre_id, so duplicates do not
+        # error - they silently collapse rows out of the engine.
+        return False, f"{duplicate_ids} duplicate centre_id values"
     if "data_source" not in frame.columns:
         return False, "missing data_source provenance column"
     unknown_sources = set(frame["data_source"].dropna()) - {
