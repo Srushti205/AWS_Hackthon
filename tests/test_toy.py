@@ -88,13 +88,25 @@ def test_week_zero_closure() -> None:
 
 
 def test_storage_includes_shipments_in_transit() -> None:
+    """Storage caps what lands, and what cannot be stored is not a delivery failure.
+
+    The target is clamped to the shed, so the 8.2 MT with nowhere to go is
+    reported as storage_limited_mt rather than undelivered_mt. Nothing is
+    hidden by that: the centre still runs short during isolation and still
+    carries the shortage cost. Only the accounting label moved, from "we
+    failed to deliver it" to "there was never anywhere to put it".
+    """
     centres, winter = toy_case()
     centre = replace(centres[2], storage_capacity_mt=0.8)
     outcome = simulate(even_spread_plan(1.0), winter, [centre])
     assert outcome.delivered_mt == pytest.approx(0.8)
     assert outcome.delivered_mt <= centre.storage_capacity_mt + 1e-9
-    assert outcome.undelivered_mt == pytest.approx(9.0045 - 0.8)
+    assert outcome.total_target_mt == pytest.approx(0.8)
+    assert outcome.undelivered_mt == pytest.approx(0.0)
+    assert outcome.storage_limited_mt == pytest.approx(9.0045 - 0.8)
     assert outcome.delivered_mt + outcome.undelivered_mt == pytest.approx(outcome.total_target_mt, abs=1e-6, rel=0.0)
+    # The consequence still lands where it matters.
+    assert outcome.shortage_days
 
 
 def test_long_closure_sparse_nonnegative_outputs() -> None:

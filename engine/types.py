@@ -59,10 +59,12 @@ class Outcome:
     max_shortage_mt: dict[tuple[str, str], float] = field(default_factory=dict)
     leftover_mt: dict[tuple[str, str], float] = field(default_factory=dict)
     access_weight: dict[str, float] = field(default_factory=dict)
+    population: dict[str, int] = field(default_factory=dict)
     transport_cost: float = 0.0
     undelivered_mt: float = 0.0
     delivered_mt: float = 0.0
     total_target_mt: float = 0.0
+    storage_limited_mt: float = 0.0
 
     def centres_short(self) -> set[str]:
         """Count affected centres once even when multiple commodities run short."""

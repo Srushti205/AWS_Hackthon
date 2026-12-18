@@ -25,6 +25,55 @@ def planning_start(winter: Winter) -> date:
     return date(year, PLANNING_START_MONTH, PLANNING_START_DAY)
 
 
+def _clamp_to_storage(
+    remaining: dict[tuple[str, str], float], centres: list[Centre],
+    commodity_order: tuple[str, ...],
+) -> tuple[dict[tuple[str, str], float], float]:
+    """Cap each centre's target at what it can physically hold.
+
+    PLANNING_MONTHS x safety_multiplier asks for 4.5 months of supply, while a
+    centre's shed holds nearer two. Left unclamped the plan targets roughly
+    twice the total storage in Ladakh, and the excess is reported as
+    "undelivered" as though it were a logistics failure. It is not: there is
+    nowhere to put it.
+
+    Worse, it made the plan's own levers inert. Because every centre wanted far
+    more than it could hold, each one simply filled to the brim every week, and
+    the available transport was just enough to do that for all of them - so
+    which centres were prioritised changed nothing at all.
+
+    Storage is handed out in the plan's commodity order, so a centre short of
+    space keeps its most critical goods and loses bulk fodder first. That makes
+    commodity_order a real decision at the storage boundary as well as at
+    dispatch.
+
+    Returns the clamped targets and the tonnage removed, which the caller
+    reports so the constraint is visible rather than silent.
+    """
+    clamped = dict(remaining)
+    removed = 0.0
+    for centre in centres:
+        wanted = sum(remaining.get((centre.centre_id, k), 0.0) for k in COMMODITIES)
+        if wanted <= centre.storage_capacity_mt:
+            continue
+        space = centre.storage_capacity_mt
+        for commodity in commodity_order:
+            key = (centre.centre_id, commodity)
+            want = remaining.get(key, 0.0)
+            keep = min(want, space)
+            clamped[key] = keep
+            space -= keep
+            removed += want - keep
+        # Any commodity missing from commodity_order keeps nothing: it cannot
+        # be stored and must not silently survive the clamp.
+        for commodity in COMMODITIES:
+            if commodity not in commodity_order:
+                key = (centre.centre_id, commodity)
+                removed += clamped.get(key, 0.0)
+                clamped[key] = 0.0
+    return clamped, removed
+
+
 def _dispatch(
     plan: Plan, winter: Winter, centres: list[Centre],
     demand: dict[tuple[str, str], float], access_weights: dict[str, float],
@@ -36,13 +85,16 @@ def _dispatch(
     # The planning_target_mt formula applied to the caller's reusable monthly table.
     remaining = {(c.centre_id, k): demand[(c.centre_id, k)] * PLANNING_MONTHS * plan.safety_multiplier
                  for c in centres for k in COMMODITIES}
+    remaining, storage_limited = _clamp_to_storage(remaining, centres, plan.commodity_order)
     total_target = sum(remaining.values())
     capacity = total_target / DEFAULT_CAPACITY_DIVISOR if week_capacity_mt is None else week_capacity_mt
     on_hand = dict.fromkeys(remaining, 0.0)
     occupied = on_hand.copy()  # Landed stock plus reserved space for arrivals.
     by_id = {c.centre_id: c for c in centres}
     outcome = Outcome(winter.scenario_id, total_target_mt=total_target,
-                      access_weight={cid: access_weights[cid] for cid in sorted(access_weights)})
+                      storage_limited_mt=storage_limited,
+                      access_weight={cid: access_weights[cid] for cid in sorted(access_weights)},
+                      population={c.centre_id: c.population for c in centres})
     stranded_mt = 0.0
     in_transit: list[tuple[int, str, str, float]] = []
     for week in range(PLANNING_WEEKS):
