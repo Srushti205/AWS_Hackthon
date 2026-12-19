@@ -6,8 +6,60 @@ from collections.abc import Mapping
 
 from .types import COMMODITIES, CRITICALITY, Outcome
 
-SHORTAGE_DAY_VALUE = 25000.0
+# Policy: waste is acceptable, shortage is not.
+#
+# These two numbers set the whole behaviour, because their ratio decides how
+# much surplus the engine will carry to avoid someone going without. At the
+# old 25,000 against 1,500 a shortage-day for food cost 75,000 while a
+# season's leftover at an average centre cost about 97,000 - so the objective
+# would trade a village going short against stock it could simply have
+# wasted, and sometimes took that trade.
+#
+# 100,000 makes a single food shortage-day cost 300,000 after criticality,
+# roughly three times a whole season's surplus at that centre. Waste becomes
+# a tiebreaker between acceptable plans rather than a competitor to feeding
+# people, which is what the policy says it should be.
+#
+# The feasibility floors enforce the same rule absolutely; this keeps the
+# objective pointing the same way instead of pulling against them.
+SHORTAGE_DAY_VALUE = 100000.0
+
+# Tiered pricing for leftover stock.
+#
+# A flat rate per tonne says the ten-thousandth leftover tonne costs the same
+# as the first. That is wrong in both directions.
+#
+# A little carryover is nearly free. Grain keeps for a year, Ladakh is cold
+# and dry, and stock still in the shed in April is eaten the following
+# winter. Its real cost is shelf space, handling, and money tied up - not the
+# value of the food, which is what a flat 1,500 charged.
+#
+# A lot of carryover is worse than linear. Once a centre is holding more than
+# it can work through in a season it displaces next year's intake, occupies
+# space that the next plan needs, and starts to spoil for real.
+#
+# Tiers are measured against each centre's OWN monthly requirement, not an
+# absolute tonnage. Twenty tonnes spare at a large centre is a rounding
+# error; at Kharnak it is most of a year.
+#
+# Brackets rather than true steps: a step function makes one tonne either
+# side of the boundary cost wildly different amounts, so the chosen plan
+# jumps on sampling noise. These work like tax bands - each tier prices only
+# the portion of the surplus that falls inside it.
+#
+#   up to 1 month of demand   200   holding cost; this will simply be used
+#   1 to 3 months             800   displaces next season's intake
+#   beyond 3 months         2,500   more than a year's buffer; real spoilage
+EXCESS_TIERS: tuple[tuple[float, float], ...] = (
+    (1.0, 200.0),
+    (3.0, 800.0),
+    (float("inf"), 2500.0),
+)
+
+# Kept for callers that want the old flat behaviour, and used when a centre's
+# monthly demand is unknown so there is nothing to tier against.
 LAMBDA_EXCESS = 1500.0
+TIERED_EXCESS = True
 LAMBDA_TRANSPORT = 1.0
 
 # Population weighting.
@@ -102,6 +154,38 @@ def _components(
     return weighted_shortage, excess
 
 
+def excess_cost(outcome: Outcome) -> float:
+    """Price leftover stock in bands of each centre's own monthly demand.
+
+    Falls back to the flat rate for a centre whose demand is unknown, so a
+    hand-built Outcome scores as it always did.
+    """
+    if not TIERED_EXCESS:
+        return sum(outcome.leftover_mt.values()) * LAMBDA_EXCESS
+
+    by_centre: dict[str, float] = {}
+    for (centre_id, _), tonnes in outcome.leftover_mt.items():
+        by_centre[centre_id] = by_centre.get(centre_id, 0.0) + tonnes
+
+    total = 0.0
+    for centre_id in sorted(by_centre):
+        leftover = by_centre[centre_id]
+        monthly = outcome.monthly_demand_mt.get(centre_id, 0.0)
+        if monthly <= 0:
+            total += leftover * LAMBDA_EXCESS
+            continue
+        remaining, previous = leftover, 0.0
+        for months, rate in EXCESS_TIERS:
+            band = (months - previous) * monthly if months != float("inf") else remaining
+            taken = min(remaining, band)
+            total += taken * rate
+            remaining -= taken
+            previous = months
+            if remaining <= 1e-12:
+                break
+    return total
+
+
 def affected_person_days(outcome: Outcome) -> float:
     """People x days of unmet requirement, in plain units anyone can check.
 
@@ -115,7 +199,7 @@ def affected_person_days(outcome: Outcome) -> float:
 def score(outcome: Outcome, criticality: Mapping[str, float] | None = None) -> float:
     """Price shortages, surplus and transport without knowing the original plan."""
     weighted_shortage, excess = _components(outcome, criticality)
-    return (weighted_shortage * SHORTAGE_DAY_VALUE + excess * LAMBDA_EXCESS
+    return (weighted_shortage * SHORTAGE_DAY_VALUE + excess_cost(outcome)
             + outcome.transport_cost * LAMBDA_TRANSPORT)
 
 
@@ -125,13 +209,13 @@ def breakdown(
     """Expose the same score arithmetic so policy tradeoffs remain inspectable."""
     weighted_shortage, excess = _components(outcome, criticality)
     shortage_cost = weighted_shortage * SHORTAGE_DAY_VALUE
-    excess_cost = excess * LAMBDA_EXCESS
+    surplus_cost = excess_cost(outcome)
     transport_cost = outcome.transport_cost * LAMBDA_TRANSPORT
     return {
         "weighted_shortage_days": weighted_shortage,
         "shortage_cost": shortage_cost,
         "excess_mt": excess,
-        "excess_cost": excess_cost,
+        "excess_cost": surplus_cost,
         "transport_cost": transport_cost,
         "undelivered_mt": outcome.undelivered_mt,
         "storage_limited_mt": outcome.storage_limited_mt,
@@ -140,5 +224,5 @@ def breakdown(
         "affected_person_days": affected_person_days(outcome),
         "people_affected": float(sum(outcome.population.get(cid, 0)
                                      for cid in sorted(outcome.centres_short()))),
-        "total": shortage_cost + excess_cost + transport_cost,
+        "total": shortage_cost + surplus_cost + transport_cost,
     }

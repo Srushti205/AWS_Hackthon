@@ -164,11 +164,23 @@ def test_candidate_round_trips_into_a_usable_plan() -> None:
 def test_feasible_plan_reports_no_breaches() -> None:
     from engine.optimise import Evaluation, FeasibilityRules
 
-    result = Evaluation(mean=1.0, cvar_10=1.0, worst=1.0, people_p90=10.0,
-                        worst_centre_food_days_p90=2.0,
+    # Policy is zero shortage, so "feasible" now means nobody short at all.
+    clean = Evaluation(mean=1.0, cvar_10=1.0, worst=1.0, people_p90=0.0,
+                       worst_centre_food_days_p90=0.0,
+                       worst_centre_medicine_days_p90=0.0,
+                       total_population=1000)
+    assert clean.breaches(FeasibilityRules()) == []
+
+
+def test_any_shortage_at_all_now_breaches() -> None:
+    """Waste is acceptable, shortage is not, so the floors are zero."""
+    from engine.optimise import Evaluation, FeasibilityRules
+
+    barely = Evaluation(mean=1.0, cvar_10=1.0, worst=1.0, people_p90=1.0,
+                        worst_centre_food_days_p90=0.5,
                         worst_centre_medicine_days_p90=0.0,
                         total_population=1000)
-    assert result.breaches(FeasibilityRules()) == []
+    assert barely.breaches(FeasibilityRules())
 
 
 def test_each_floor_is_checked_independently() -> None:
@@ -366,3 +378,150 @@ def test_override_description_names_every_change() -> None:
 
     text = describe_priorities({**CRITICALITY, "kerosene": 3.0, "fodder": 0.5})
     assert "kerosene" in text and "fodder" in text
+
+
+# --- sizing the plan from the scenarios -----------------------------------
+
+def test_minimum_safety_covers_the_longest_closure() -> None:
+    """Below this the worst winter leaves everyone short; above it buys surplus."""
+    from engine.optimise import minimum_safety_multiplier
+
+    winters = make_winters(40)
+    floor = minimum_safety_multiplier(winters)
+    longest = max(w.duration_days for w in winters)
+    assert floor * 3.0 * 30.0 == pytest.approx(longest)
+
+
+def test_margin_adds_headroom_above_the_floor() -> None:
+    from engine.optimise import minimum_safety_multiplier
+
+    winters = make_winters(40)
+    assert minimum_safety_multiplier(winters, margin=0.10) == pytest.approx(
+        minimum_safety_multiplier(winters) * 1.10)
+
+
+def test_a_shorter_closure_record_needs_less_stock() -> None:
+    """If A's model predicts shorter closures, the plan should shrink itself."""
+    from engine.optimise import minimum_safety_multiplier
+
+    winters = make_winters(40)
+    short = [w for w in winters if w.duration_days <= sorted(
+        x.duration_days for x in winters)[len(winters) // 2]]
+    assert minimum_safety_multiplier(short) <= minimum_safety_multiplier(winters)
+
+
+def test_sizing_needs_at_least_one_winter() -> None:
+    from engine.optimise import minimum_safety_multiplier
+
+    with pytest.raises(ValueError):
+        minimum_safety_multiplier([])
+
+
+# --- severity and the percentile the floors are judged at -----------------
+
+def test_the_nearest_miss_is_the_nearest_not_the_cheapest() -> None:
+    """Two plans each breaking one rule are not equally bad."""
+    from engine.optimise import Evaluation, FeasibilityRules, _rank
+
+    rules = FeasibilityRules()
+    mild = Evaluation(mean=100.0, cvar_10=100.0, worst=100.0, people_p90=2_338.0,
+                      total_population=232_398)
+    severe = Evaluation(mean=1.0, cvar_10=1.0, worst=1.0, people_p90=12_153.0,
+                        total_population=232_398)
+    assert severe.cvar_10 < mild.cvar_10            # the bad plan is cheaper
+    assert mild.severity(rules) < severe.severity(rules)
+    assert _rank(mild, "cvar", rules) < _rank(severe, "cvar", rules)
+
+
+def test_severity_is_zero_for_a_plan_that_breaks_nothing() -> None:
+    from engine.optimise import Evaluation, FeasibilityRules
+
+    clean = Evaluation(mean=1.0, cvar_10=1.0, worst=1.0, people_p90=0.0,
+                       total_population=1000)
+    assert clean.severity(FeasibilityRules()) == pytest.approx(0.0)
+
+
+def test_a_feasible_plan_always_outranks_an_infeasible_one() -> None:
+    from engine.optimise import Evaluation, FeasibilityRules, _rank
+
+    rules = FeasibilityRules()
+    clean = Evaluation(mean=1e9, cvar_10=1e9, worst=1e9, people_p90=0.0,
+                       total_population=1000)
+    broken = Evaluation(mean=1.0, cvar_10=1.0, worst=1.0, people_p90=1.0,
+                        total_population=1000)
+    assert _rank(clean, "cvar", rules) < _rank(broken, "cvar", rules)
+
+
+def test_the_percentile_is_actually_applied(case) -> None:
+    """It was declared, documented and ignored: evaluate() hardcoded 90."""
+    centres, winters, demand, access = case
+    plan = Candidate(0.0, 0.0, 1.0, BY_CRITICALITY).to_plan()
+    at_90 = evaluate(plan, winters, centres, demand, access, percentile=90.0)
+    at_100 = evaluate(plan, winters, centres, demand, access, percentile=100.0)
+    assert at_100.people_p90 >= at_90.people_p90
+    assert at_100.worst_centre_food_days_p90 >= at_90.worst_centre_food_days_p90
+
+
+def test_floors_default_to_judging_every_winter() -> None:
+    """"No shortage" means no shortage, not nine winters in ten."""
+    from engine.optimise import FeasibilityRules
+
+    assert FeasibilityRules().percentile == 100.0
+
+
+# --- stratified sampling --------------------------------------------------
+
+def test_stratified_sample_keeps_the_longest_closures() -> None:
+    """A random slice misses the winters that break a plan."""
+    from engine.optimise import stratified_sample
+
+    winters = make_winters(400)
+    sample = stratified_sample(winters, 40)
+    longest = max(w.duration_days for w in winters)
+    assert max(w.duration_days for w in sample) == longest
+
+
+def test_stratified_sample_keeps_the_earliest_closures() -> None:
+    """The other way a winter breaks a plan: dispatch truncated mid-season."""
+    from engine.optimise import stratified_sample
+
+    winters = make_winters(400)
+    sample = stratified_sample(winters, 40)
+    assert min(w.closure_start for w in sample) == min(
+        w.closure_start for w in winters)
+
+
+def test_stratified_sample_is_the_size_asked_for() -> None:
+    from engine.optimise import stratified_sample
+
+    winters = make_winters(400)
+    for size in (10, 40, 100):
+        assert len(stratified_sample(winters, size)) == size
+
+
+def test_stratified_weights_are_renormalised() -> None:
+    from engine.optimise import stratified_sample
+
+    assert sum(w.weight for w in stratified_sample(make_winters(400), 40)) == pytest.approx(1.0)
+
+
+def test_stratified_sample_is_reproducible() -> None:
+    from engine.optimise import stratified_sample
+
+    winters = make_winters(400)
+    first = [w.scenario_id for w in stratified_sample(winters, 40, seed=5)]
+    assert first == [w.scenario_id for w in stratified_sample(winters, 40, seed=5)]
+
+
+def test_asking_for_everything_returns_everything() -> None:
+    from engine.optimise import stratified_sample
+
+    winters = make_winters(30)
+    assert len(stratified_sample(winters, 50)) == len(winters)
+
+
+def test_stratified_sample_rejects_a_useless_size() -> None:
+    from engine.optimise import stratified_sample
+
+    with pytest.raises(ValueError):
+        stratified_sample(make_winters(50), 2)

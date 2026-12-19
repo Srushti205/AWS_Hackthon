@@ -1,11 +1,20 @@
-"""Choose a stocking plan and report it on winters the search never saw.
+"""Produce the best few stocking plans to choose between, not one answer.
 
-    python scripts/choose_plan.py --fixtures --winters 200
+    python scripts/choose_plan.py --winters 200
 
-The search minimises CVaR at 10% by default. Pass --compare-objectives to run
-it again under the average cost and under people-left-short, which shows how
-much of the answer is being decided by the choice of objective rather than by
-the data.
+The search scores dozens of candidates; this reports the top three rather
+than only the winner, each with its own dispatch schedule so any of them is
+ready to act on.
+
+They are often close together, and that is worth seeing rather than hiding.
+Three near-identical plans say the choice is insensitive - several ways of
+stocking do about equally well - which is useful to whoever signs it off. A
+wide spread says the opposite, that the decision matters and is worth
+arguing over.
+
+Where two differ only in load order and score identically, that is reported
+too: it means the ordering is not binding, because nothing is scarce enough
+for it to matter.
 """
 
 from __future__ import annotations
@@ -27,7 +36,9 @@ from engine.optimise import (
     describe_schedule,
     evaluate,
     fractions_from_front_load,
+    minimum_safety_multiplier,
     sensitivity,
+    stratified_sample,
     split_winters,
 )
 from engine.cost import describe_priorities, resolve_criticality
@@ -44,14 +55,26 @@ BASELINES = {
 
 
 def _load(limit: int, force_fixtures: bool):
+    """Return centres, the winters to search, and every winter available.
+
+    The third value matters: the safety floor must be sized against the whole
+    scenario set, not the slice being searched. Capping the load would put the
+    sampling trap of finding 27 straight back - the longest closure in a
+    160-winter slice is 106 days against 125 in the full 10,000, which sizes
+    the plan a whole multiplier step too small.
+    """
     if not force_fixtures:
         try:
             from engine.load import load_centres, load_winters
 
-            return load_centres(), load_winters()[:limit], "curated data"
+            every = load_winters()
+            return (load_centres(), stratified_sample(every, limit), every,
+                    "curated data")
         except (ImportError, FileNotFoundError, OSError, ValueError):
             pass
-    return make_centres(404), make_winters(limit), "SYNTHETIC FIXTURES - not real figures"
+    every = make_winters(max(limit, 2000))
+    return (make_centres(404), stratified_sample(every, limit), every,
+            "SYNTHETIC FIXTURES - not real figures")
 
 
 def best_candidate(chosen: dict) -> Candidate:
@@ -60,31 +83,55 @@ def best_candidate(chosen: dict) -> Candidate:
                      plan["safety_multiplier"], tuple(plan["commodity_order"]))
 
 
+
+
+
+
+def summarise(candidate: Candidate) -> dict:
+    return {
+        "front_load": candidate.front_load,
+        "schedule": describe_schedule(fractions_from_front_load(candidate.front_load)),
+        "access_priority": candidate.access_priority,
+        "safety_multiplier": candidate.safety_multiplier,
+        "commodity_order": list(candidate.commodity_order),
+    }
+
+
+def differences(plans: list[Candidate]) -> list[str]:
+    """Which dials actually vary across the shortlist.
+
+    Saying "these three differ only in load order" is more use than three
+    rows a reader has to diff by eye.
+    """
+    fields = (("safety_multiplier", "stock level"), ("front_load", "dispatch timing"),
+              ("access_priority", "access priority"), ("commodity_order", "load order"))
+    return [label for name, label in fields
+            if len({getattr(p, name) for p in plans}) > 1]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--winters", type=int, default=200)
     parser.add_argument("--fixtures", action="store_true")
-    parser.add_argument("--screen-winters", type=int, default=30,
-                        help="scenarios used for the commodity-order screen")
+    parser.add_argument("--screen-winters", type=int, default=20)
     parser.add_argument("--holdout", type=float, default=0.4)
-    parser.add_argument("--compare-objectives", action="store_true",
-                        help="also search under mean cost and people-short")
-    parser.add_argument("--max-food-days", type=float, default=14.0,
-                        help="most days any one centre may be short of food")
-    parser.add_argument("--max-medicine-days", type=float, default=7.0,
-                        help="most days any one centre may be without medicine")
-    parser.add_argument("--max-share-short", type=float, default=0.10,
-                        help="largest share of people who may be left short")
-    parser.add_argument("--criticality", default=None, metavar="SPEC",
-                        help="override commodity priorities, e.g. "
-                             "'medicine=10,fodder=0.5'. Unlisted commodities keep "
-                             "their default weight")
-    parser.add_argument("--pin", default="", metavar="LIST",
-                        help="force this load order at the front, e.g. "
-                             "'medicine' or 'medicine,rice'. The rest are searched")
-    parser.add_argument("--no-rules", action="store_true",
-                        help="rank on cost alone, ignoring the feasibility floors")
-    parser.add_argument("--out", type=Path, default=Path("chosen_plan.json"))
+    parser.add_argument("--top", type=int, default=3,
+                        help="how many plans to offer (default 3)")
+    parser.add_argument("--verify-winters", type=int, default=2000,
+                        help="scenarios each plan's verdict is checked against")
+    parser.add_argument("--criticality", default=None, metavar="SPEC")
+    parser.add_argument("--pin", default="", metavar="LIST")
+    parser.add_argument("--quiet", action="store_true")
+    _floors = FeasibilityRules()
+    parser.add_argument("--max-food-days", type=float,
+                        default=_floors.max_food_shortage_days)
+    parser.add_argument("--max-medicine-days", type=float,
+                        default=_floors.max_medicine_shortage_days)
+    parser.add_argument("--max-share-short", type=float,
+                        default=_floors.max_share_people_short)
+    parser.add_argument("--percentile", type=float, default=_floors.percentile)
+    parser.add_argument("--no-rules", action="store_true")
+    parser.add_argument("--out", type=Path, default=Path("plans.json"))
     args = parser.parse_args()
 
     criticality = None
@@ -94,193 +141,132 @@ def main() -> None:
             name, _, value = item.partition("=")
             name = name.strip()
             if name not in criticality:
-                parser.error(f"unknown commodity {name!r}; expected one of "
-                             f"{', '.join(sorted(criticality))}")
+                parser.error(f"unknown commodity {name!r}")
             try:
                 criticality[name] = float(value)
             except ValueError:
-                parser.error(f"criticality for {name!r} must be a number, got {value!r}")
+                parser.error(f"criticality for {name!r} must be a number")
         criticality = resolve_criticality(criticality)
-
     pinned = tuple(c.strip() for c in args.pin.split(",") if c.strip())
-
     rules = None if args.no_rules else FeasibilityRules(
         max_food_shortage_days=args.max_food_days,
         max_medicine_shortage_days=args.max_medicine_days,
         max_share_people_short=args.max_share_short,
+        percentile=args.percentile,
     )
 
-    centres, winters, source = _load(args.winters, args.fixtures)
+    centres, winters, every_winter, source = _load(args.winters, args.fixtures)
     demand = build_demand_table(centres)
     access_weights = build_access_weights(centres)
     search_set, holdout_set = split_winters(winters, holdout=args.holdout)
+    verify_set = every_winter[: args.verify_winters]
 
     print(f"{len(centres)} centres  [{source}]")
-    print(f"{len(search_set)} winters to search on, {len(holdout_set)} held back")
+    print(f"{len(search_set)} winters searched, {len(holdout_set)} held back, "
+          f"{len(verify_set):,} used to judge")
     print(f"  commodity priorities: {describe_priorities(criticality)}")
-    if pinned:
-        print(f"  load order pinned: {' then '.join(pinned)}")
-    print()
-
-    objectives = ["cvar"] + (["mean", "people"] if args.compare_objectives else [])
-    results: dict[str, dict] = {}
-
-    for objective in objectives:
-        started = time.perf_counter()
-        print(f"--- searching on {objective} ---")
-        best, on_search, diagnostics = choose_plan(
-            search_set, centres, demand, objective=objective,
-            screen_winters=args.screen_winters, access_weights=access_weights,
-            progress=lambda line: print(line), rules=rules,
-            criticality=criticality, pinned=pinned,
-        )
-        on_holdout = evaluate(best.to_plan(), holdout_set, centres, demand,
-                              access_weights, criticality)
-        elapsed = time.perf_counter() - started
-        print(f"  {diagnostics['evaluations']} plans evaluated in {elapsed:.0f}s")
-        if diagnostics["at_grid_edge"]:
-            print(f"  WARNING: {', '.join(diagnostics['at_grid_edge'])} sat at the "
-                  f"end of the search range; the optimum may lie beyond it")
-        print()
-        results[objective] = {
-            "plan": {
-                "front_load": best.front_load,
-                "schedule": describe_schedule(fractions_from_front_load(best.front_load)),
-                "access_priority": best.access_priority,
-                "safety_multiplier": best.safety_multiplier,
-                "commodity_order": list(best.commodity_order),
-            },
-            "on_search_set": vars(on_search),
-            "on_holdout_set": vars(on_holdout),
-            "evaluations": diagnostics["evaluations"],
-            "feasible": diagnostics["feasible"],
-            "breaches": diagnostics["breaches"],
-        }
-
-    chosen = results["cvar"]
-    plan = chosen["plan"]
-    print("=" * 74)
-    print("CHOSEN PLAN")
-    print("=" * 74)
-    print(f"  dispatch schedule   {plan['schedule']}")
-    print(f"  safety multiplier   {plan['safety_multiplier']}")
-    print(f"  access priority     {plan['access_priority']}")
-    print(f"  load order          {' > '.join(plan['commodity_order'])}")
-
     if rules is not None:
-        print()
-        if results["cvar"]["feasible"]:
-            print("  FEASIBLE: meets every service floor.")
-        else:
-            print("  NO FEASIBLE PLAN FOUND. This is the closest the search got;")
-            print("  it still breaks the following floors:")
-            for breach in results["cvar"]["breaches"]:
-                print(f"    - {breach}")
-            print("  Either the floors are stricter than the system can meet,")
-            print("  or they are wrong. Both are worth knowing before a demo.")
+        print(f"  service floors: food {rules.max_food_shortage_days:g}d, "
+              f"medicine {rules.max_medicine_shortage_days:g}d, "
+              f"people {rules.max_share_people_short:.0%}, "
+              f"judged at p{rules.percentile:g}\n")
 
-    print("\nHow it does on winters the search never saw:")
-    head = f"  {'':<26}{'search set':>18}{'held out':>18}"
-    print(head)
-    print("  " + "-" * (len(head) - 2))
-    for key, label in (("cvar_10", "CVaR@10%"), ("mean", "mean cost"),
-                       ("people_p90", "people short (p90)"),
-                       ("shortage_days_mean", "shortage days (mean)"),
-                       ("worst_centre_food_days_p90", "worst centre, food days"),
-                       ("worst_centre_medicine_days_p90", "worst centre, medicine days"),
-                       ("leftover_mt_mean", "leftover MT (mean)"),
-                       ("transport_cost_mean", "transport cost (mean)"),
-                       ("centres_short_p90", "centres short (p90)")):
-        print(f"  {label:<26}{chosen['on_search_set'][key]:>18,.0f}"
-              f"{chosen['on_holdout_set'][key]:>18,.0f}")
-    drift = (chosen["on_holdout_set"]["cvar_10"] / chosen["on_search_set"]["cvar_10"] - 1) * 100
-    print(f"\n  CVaR on unseen winters is {drift:+.1f}% versus the search set.")
-    print("  A large positive gap would mean the search had fitted the sample"
-          "\n  rather than the distribution.")
+    started = time.perf_counter()
+    _, _, diagnostics = choose_plan(
+        search_set, centres, demand, objective="cvar",
+        screen_winters=args.screen_winters, access_weights=access_weights,
+        progress=(lambda line: None) if args.quiet else print, rules=rules,
+        criticality=criticality, pinned=pinned,
+        safety_floor=minimum_safety_multiplier(every_winter), top_n=args.top,
+    )
+    print(f"  {diagnostics['candidates_scored']} candidates scored in "
+          f"{time.perf_counter() - started:.0f}s")
 
-    print("\nIf an official overrides one setting:")
-    rows = sensitivity(best_candidate(chosen), holdout_set, centres, demand,
-                       access_weights, objective="cvar", criticality=criticality)
-    header = f"  {'setting':<20}{'change':<22}{'cost':>10}{'people short':>15}"
+    # Every offered plan is re-judged on the wide verification set, not on
+    # the winters it was selected against.
+    plans = []
+    for rank, (candidate, _) in enumerate(diagnostics["top"], start=1):
+        on_verify = evaluate(candidate.to_plan(), verify_set, centres, demand,
+                             access_weights, criticality,
+                             percentile=rules.percentile if rules else 100.0)
+        breaches = [] if rules is None else on_verify.breaches(rules)
+        plans.append({"rank": rank, "candidate": candidate,
+                      "plan": summarise(candidate),
+                      "on_verify_set": vars(on_verify),
+                      "feasible": not breaches, "breaches": breaches})
+
+    print("\n" + "=" * 94)
+    print(f"TOP {len(plans)} PLANS TO CHOOSE BETWEEN")
+    print("=" * 94)
+    header = (f"  {'#':<3}{'safety':>8}{'front':>8}{'access':>8}{'load order':>34}"
+              f"{'surplus MT':>13}{'worst centre':>14}")
     print(header)
     print("  " + "-" * (len(header) - 2))
-    for row in rows:
-        move = f"{row['from']} -> {row['to']} ({row['direction']})"
-        print(f"  {row['setting']:<20}{move:<22}"
-              f"{row['objective_change_pct']:>+9.1f}%{row['people_short_change']:>+15,.0f}")
-    print("  A setting whose neighbours barely move the numbers is one officials"
-          "\n  can set to taste; a sharp one is worth arguing about.")
+    for p in plans:
+        v, d = p["on_verify_set"], p["plan"]
+        order = " ".join(c[:4] for c in d["commodity_order"])
+        print(f"  {p['rank']:<3}{d['safety_multiplier']:>8.3f}"
+              f"{d['front_load']:>8.1f}{d['access_priority']:>8.2f}{order:>34}"
+              f"{v['leftover_mt_mean']:>13,.0f}"
+              f"{v['worst_centre_food_days_p90']:>10.0f} days")
 
-    print("\nAgainst the baselines, on the held-out winters:")
-    baseline_rows = {}
-    for label, candidate in BASELINES.items():
-        result = evaluate(candidate.to_plan(), holdout_set, centres, demand,
-                          access_weights, criticality)
-        baseline_rows[label] = vars(result)
-        delta = (1 - chosen["on_holdout_set"]["cvar_10"] / result.cvar_10) * 100
-        print(f"  {label:<46}{result.cvar_10:>16,.0f}   chosen is {delta:+.1f}%")
+    varies = differences([p["candidate"] for p in plans])
+    spread = ([p["on_verify_set"]["leftover_mt_mean"] for p in plans]
+              if plans else [0.0])
+    if len(plans) > 1:
+        if not varies:
+            print("\n  These are the same plan; the search found no distinct runner-up.")
+        else:
+            print(f"\n  They differ in: {', '.join(varies)}.")
+        if max(spread) - min(spread) < 0.01 * max(max(spread), 1.0):
+            print("  Their outcomes are within 1% of each other, so the choice is"
+                  "\n  insensitive - any of them does about equally well.")
 
-    if args.compare_objectives:
-        print("\nDoes the objective change the answer?")
-        for objective in objectives:
-            p = results[objective]["plan"]
-            print(f"  {objective:<8} safety {p['safety_multiplier']}, "
-                  f"access {p['access_priority']}, front-load {p['front_load']}, "
-                  f"p90 people {results[objective]['on_holdout_set']['people_p90']:,.0f}")
-
-    # The plan was chosen across every scenario; the schedule makes it concrete
-    # (best_candidate is defined below the printing so the sensitivity table
-    # above can reuse it)
-    # against one representative winter, because a depot loads trucks from a
-    # single schedule, not from a distribution over them.
-    median_winter = sorted(winters, key=lambda w: w.duration_days)[len(winters) // 2]
-    schedules, _ = build_stocking_schedule(
-        best_candidate(chosen).to_plan(), median_winter, centres, demand, access_weights)
-    rows = schedule_rows(schedules)
+    print("\n  Each in full:")
+    for p in plans:
+        v, d = p["on_verify_set"], p["plan"]
+        print(f"    {p['rank']}. {d['schedule']}, safety {d['safety_multiplier']:.3f}, "
+              f"access priority {d['access_priority']:g}")
+        print(f"       load order: {' > '.join(d['commodity_order'])}")
+        if p["feasible"]:
+            print("       Meets every service floor.")
+        else:
+            print(f"       Worst winter: a centre goes "
+                  f"{v['worst_centre_food_days_p90']:.0f} days short of food, "
+                  f"{v['worst_centre_medicine_days_p90']:.0f} without medicine.")
+        print(f"       Surplus {v['leftover_mt_mean']:,.0f} MT, "
+              f"transport {v['transport_cost_mean']:,.0f}.")
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    csv_path = args.out.with_name("dispatch_schedule.csv")
-    with csv_path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()))
-        writer.writeheader()
-        writer.writerows(rows)
+    median_winter = sorted(winters, key=lambda w: w.duration_days)[len(winters) // 2]
+    print("\n  Dispatch schedules, one per plan:")
+    for p in plans:
+        schedules, _ = build_stocking_schedule(
+            p["candidate"].to_plan(), median_winter, centres, demand, access_weights)
+        rows = schedule_rows(schedules)
+        path = args.out.with_name(f"dispatch_plan{p['rank']}.csv")
+        with path.open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()))
+            writer.writeheader()
+            writer.writerows(rows)
+        args.out.with_name(f"explanations_plan{p['rank']}.txt").write_text(
+            "\n".join("\n".join(explain_centre(s)) + "\n" for s in schedules),
+            encoding="utf-8")
+        p["consignments"] = len(rows)
+        p["schedule_file"] = path.name
+        print(f"    {path.name:<26}{len(rows):>7,} consignments")
 
-    filled = sum(1 for s in schedules if s.fill_rate >= 0.999)
-    print(f"\nStocking schedule, against a representative "
-          f"{median_winter.duration_days}-day closure:")
-    print(f"  {len(rows):,} consignments to {len(schedules)} centres, "
-          f"{sum(r['mt'] for r in rows):,.0f} MT total")
-    print(f"  {filled} centres receive their full target; "
-          f"{len(schedules) - filled} are constrained")
-    constraints = Counter(s.constraint.split(":")[0] for s in schedules)
-    for reason, count in constraints.most_common():
-        print(f"    {count:>4}  {reason}")
-
-    print("\nWorked example - the centre left shortest:")
-    worst = min(schedules, key=lambda s: s.fill_rate)
-    for line in explain_centre(worst):
-        print(f"  {line}")
-
-    explain_path = args.out.with_name("centre_explanations.txt")
-    explain_path.write_text("\n".join(
-        "\n".join(explain_centre(s)) + "\n" for s in schedules), encoding="utf-8")
-    print(f"\nwrote {csv_path}  ({len(rows):,} rows)")
-    print(f"wrote {explain_path}  (one explanation per centre)")
-
+    for p in plans:
+        p.pop("candidate", None)
     args.out.write_text(json.dumps(
         {"source": source, "centres": len(centres),
-         "search_winters": len(search_set), "holdout_winters": len(holdout_set),
+         "search_winters": len(search_set), "verify_winters": len(verify_set),
+         "candidates_scored": diagnostics["candidates_scored"],
+         "varies_in": varies,
          "commodity_priorities": dict(criticality or CRITICALITY),
-         "pinned_order": list(pinned),
          "feasibility_rules": None if rules is None else vars(rules),
-         "sensitivity": rows,
-         "results": results, "baselines_on_holdout": baseline_rows,
-         "schedule": {"winter_duration_days": median_winter.duration_days,
-                      "consignments": len(rows),
-                      "total_mt": round(sum(r["mt"] for r in rows), 1),
-                      "centres_fully_stocked": filled,
-                      "constraints": dict(constraints)}}, indent=2) + "\n")
-    print(f"\nwrote {args.out}")
+         "plans": plans}, indent=2) + "\n")
+    print(f"\n  wrote {args.out}")
 
 
 if __name__ == "__main__":

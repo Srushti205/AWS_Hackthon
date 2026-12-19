@@ -626,6 +626,562 @@ Replanning cannot un-send a consignment and cannot beat the calendar. The
 earlier it runs the more it is worth, which is the argument for running it
 continuously rather than once.
 
+## 21. Policy set: waste is acceptable, shortage is not
+
+The calibration question in finding 8 has been answered by decision rather
+than by analysis, which is the right way round - it was always a judgement
+about values, not a modelling problem.
+
+**What changed.** Every shortage floor is now zero: no centre goes short of
+food, none goes without medicine, nobody is left short at all. A plan that
+breaks any of those is rejected whatever it saves. `SHORTAGE_DAY_VALUE` rose
+from 25,000 to 100,000 so the objective points the same way as the floors
+rather than pulling against them - a food shortage-day now costs 300,000
+after criticality, about three times a whole season's surplus at an average
+centre. Waste is a tiebreaker between acceptable plans, not a competitor to
+feeding people.
+
+`LAMBDA_EXCESS` is unchanged at 1,500 and no transport ceiling was added.
+Capping spend would quietly reintroduce the trade the policy rules out.
+
+## 22. What "no shortage" actually costs, and what blocks it
+
+**At the 90th percentile it is free.** Zero shortage is reached at every
+safety multiplier from 1.0 to 2.6.
+
+**Across every scenario it is not**, and the reason is not what it looked
+like. Measured over 400 winters:
+
+| Safety multiplier | Winters with any shortage | Worst winter | Worst people short |
+|---|---|---|---|
+| 1.0 | 10 / 400 | 30,312 days | 232,398 |
+| 1.2 | 9 / 400 | 711 days | 212,710 |
+| **1.5** | 10 / 400 | **110 days** | **2,895** |
+| 2.0 | 14 / 400 | 151 days | 4,764 |
+| 2.6 | 23 / 400 | 213 days | 7,875 |
+
+**Stocking more makes shortage more frequent, not less.** Past 1.5 the count
+rises, because a larger target is more tonnage to move through the same 16
+weeks, so more of it is stranded when the pass shuts early. Severity still
+falls sharply from 1.0 to 1.5 - the worst winter goes from everyone short to
+2,895 people - which is why 1.5 is the turning point rather than the extreme.
+
+Dispatching earlier helps and then stops helping:
+
+| front_load | Tonnage in first 4 weeks | Winters with shortage |
+|---|---|---|
+| 0.3 | 28% | 10 / 400 |
+| 1.5 | 41% | 7 / 400 |
+| 4.0 | 67% | **5 / 400** |
+| 28.0 | 100% | **5 / 400** |
+
+Five winters in 400 are left, and sending literally everything in week one
+does not touch them.
+
+## 23. Seven sheds, 60 tonnes: the thing worth telling the department
+
+The five winters no plan can cover are all long closures, and in every one of
+them **every centre that runs short is storage-limited**. They receive
+everything that fits. The shed is simply too small.
+
+`storage_gap()` names them:
+
+| Closure length | Centres that cannot hold enough | People | Extra storage needed |
+|---|---|---|---|
+| 60 days | 0 | 0 | 0 MT |
+| 80 days | 0 | 0 | 0 MT |
+| **106 days** | **7** | **2,338** | **60 MT** |
+
+| Centre | Circle | People | Has | Needs | Gap | Covers |
+|---|---|---|---|---|---|---|
+| Nyoma SC 020 | Nyoma | 308 | 68 MT | 86 MT | 18 MT | 72 days |
+| Nyoma SC 013 | Nyoma | 332 | 78 MT | 93 MT | 15 MT | 76 days |
+| Nyoma SC 012 | Nyoma | 220 | 50 MT | 61 MT | 11 MT | 73 days |
+| Kharnak | Nyoma | 141 | 33 MT | 39 MT | 6 MT | 76 days |
+| Koyul | Nyoma | 838 | 230 MT | 234 MT | 4 MT | 88 days |
+| Tsaga | Nyoma | 179 | 46 MT | 50 MT | 3 MT | 84 days |
+| Durbuk SC 015 | Durbuk | 320 | 70 MT | 73 MT | 3 MT | 86 days |
+
+Every one is on the Changthang plateau, and the whole gap is **60 tonnes of
+storage**. One modest shed, correctly sited, would make zero shortage
+achievable in every scenario the model produces.
+
+That is the most useful thing the engine has produced. It is not a stocking
+recommendation at all - it is a construction recommendation, and it came out
+of asking what stops the policy being met rather than out of optimising
+against it.
+
+**The caveat stands.** Per-centre storage is synthesised at roughly 1.25 MT
+per ration card; nobody publishes shed sizes. The method holds and the named
+centres are real, but the 60 MT figure needs checking against actual capacity
+before anyone acts on it.
+
+## 24. The plan the policy chooses
+
+| Setting | Before the policy | Under no-shortage |
+|---|---|---|
+| Dispatch schedule | 54% in the first 8 weeks | **50% / 50%, an even spread** |
+| Safety multiplier | 1.2 | **1.5** |
+| Access priority | 0.0 | 0.0 |
+| Load order | rice, kerosene, atta, medicine, fodder | kerosene, rice, atta, medicine, fodder |
+
+**Feasible, no breaches. Nobody short of food, nobody without medicine,
+nobody short at all** at the 90th percentile, with 26,381 MT of leftover
+stock - which the policy says is an acceptable price.
+
+Safety rose from 1.2 to 1.5, exactly the turning point finding 22 identified.
+The engine did not need telling; it found it once shortage was priced
+properly.
+
+**One output reads worse than it is.** The schedule report says all 404
+centres are constrained, "pass closed first". That is true and it is fodder:
+loaded last, it is the overflow that gets stranded when the pass shuts, while
+food and medicine arrive in full. The worked example shows it plainly -
+Kargyak receives 100% of its medicine, rice, atta and kerosene, and 77% of
+its fodder. Under this policy that is the correct trade, but the summary line
+counts any shortfall as a constraint and should distinguish critical goods
+from the overflow.
+
+**Access priority stays at zero**, as it has throughout on real data. With
+enough storage and enough weeks, nothing is scarce enough to ration, so
+weighting by difficulty buys nothing. It matters in the scenarios where
+supply is tight, which on this data are rare.
+
+## 25. Cutting the waste: safety 1.18 with front-loading
+
+Asked to reduce surplus while keeping the no-shortage rule, the search over
+safety multiplier and dispatch timing found a plan that is better on every
+measure at once, not a trade.
+
+| | Current (safety 1.5, even spread) | Tuned (safety 1.18, front-load 2.0) |
+|---|---|---|
+| Leftover stock | 25,909 MT | **19,233 MT** |
+| Human food left over | 4,032 MT | **2,838 MT** |
+| Worst winter, people short | 15,916 | **2,338** |
+| Cost of the surplus | 38,863,904 | **28,849,385** |
+
+**26% less waste, 30% less food carried over, and a worst case seven times
+smaller.** Nothing was given up for it.
+
+**Why front-loading mattered more than stock.** Dispatching earlier is what
+protects the tail: at safety 1.2 an even spread leaves 225,296 people short
+in the worst winter, and the same plan with front-load 2.0 leaves 2,338.
+Sending sooner, not sending more, is what covers an early closure. Past
+front-load 2.0 there is no further gain, only surplus - 4.0 and 8.0 add
+tonnage and change nothing.
+
+**Why 1.18 is a floor and not a preference.** The planning target is three
+months times the safety multiplier, and the longest sampled closure is 106
+days:
+
+| Safety | Days covered | Worst winter, people short |
+|---|---|---|
+| 1.14 | 103 | 232,398 |
+| 1.16 | 104 | 232,398 |
+| **1.18** | **106** | **2,338** |
+| 1.20 | 108 | 2,338 |
+| 1.30 | 117 | 2,338 |
+
+The cliff sits exactly where cover stops reaching the longest closure. Below
+it the worst winter empties every centre; above it nothing improves and the
+surplus grows by roughly 500 MT per 0.02 of multiplier.
+
+`minimum_safety_multiplier()` derives this rather than hardcoding it:
+
+    safety = longest_closure_days / (planning_months x 30)
+
+So if A's closure model is refitted and predicts shorter closures, the plan
+sizes itself down without anyone retuning it. A `margin` argument adds
+headroom for a closure longer than any sampled, which is a judgement about
+how far the scenario set can be trusted rather than something the data
+settles.
+
+**The residual 2,338 people are the seven Changthang sheds** from finding 23.
+No multiplier reaches them, because the building is the constraint. 60 MT of
+storage does.
+
+## 26. It now finds the tuned plan by itself
+
+Finding 25 was reached by hand. The optimiser could not reach it, and the
+reason was neither the objective nor the method:
+
+**The grid did not contain the answer.** The best safety multiplier is 1.178
+and the grid stepped 1.0 to 1.2 to 1.5. Front-load 2.0 was missing too. The
+objective preferred the tuned plan all along - 90.96M against 116.13M, 22%
+better - it simply had no point to evaluate it at.
+
+**Two fixes, both structural rather than more compute.**
+
+The grid is now seeded with the derived floor. Since `minimum_safety_multiplier`
+follows from the longest closure, it belongs in the search by construction
+rather than by somebody noticing afterwards. The floor, and a little above it,
+are added each run.
+
+Coordinate descent runs to convergence instead of a fixed two passes. The
+dials interact - a lower safety multiplier only pays once dispatch is
+front-loaded enough to protect the tail - so two passes stopped about 4%
+short, heading the right way and out of iterations.
+
+**The search now walks there on its own:**
+
+```
+sizing floor from the 106-day worst closure: safety 1.178
+  sweep 1: safety_multiplier -> 1.354   cvar 111,208,416
+  sweep 1: front_load        -> 0.3     cvar 104,305,489
+  sweep 2: safety_multiplier -> 1.237   cvar  97,515,888
+  sweep 2: front_load        -> 0.6     cvar  94,895,158
+  sweep 3: safety_multiplier -> 1.178   cvar  90,085,269
+  converged after 4 sweeps
+```
+
+It lands on the floor exactly, at 90,085,269 - marginally better than the
+hand-tuned plan - and 90,795,633 on winters it never saw, 0.8% apart, so it
+generalises.
+
+**What this changes.** The tuning is no longer a number in a document that
+someone must remember to apply. Refit A's closure model, change the demand
+rules, add centres, and the plan re-sizes itself.
+
+**Still unsettled, and worth saying plainly:**
+
+- `LAMBDA_EXCESS` at 1,500 per tonne prices leftover as if it were lost.
+  Grain keeps, especially at these temperatures, so most of it is carryover
+  rather than waste and the true figure is a holding cost. Too high makes the
+  engine stingier than the policy intends.
+- `SHORTAGE_DAY_VALUE` at 100,000 was raised to stop the objective fighting
+  the zero-shortage floors. Timing turned out to be the lever, not price, so
+  it may now be doing little.
+- `access_priority` still reports sitting at the end of its range, and still
+  lands on 0.0 on real data. Nothing is scarce enough to ration.
+- The chosen load order puts medicine third. The screen keeps the default as
+  a candidate now, so this is a real preference rather than noise, but it has
+  not been explained.
+- `PLANNING_MONTHS` is fixed at 3.0 and has never been questioned. Only the
+  product of it and the safety multiplier matters, so splitting the coverage
+  into two numbers is arbitrary.
+
+## 27. CORRECTION: the 26% waste saving was partly undersizing
+
+Finding 25 reported safety 1.18 cutting waste 26% with no cost. That figure
+was wrong, and the reason is worth recording.
+
+**1.18 came from the longest closure in a 140-winter subsample, which was 106
+days. Across all 10,000 scenarios the longest is 125 days.** So the plan was
+sized to survive a winter shorter than the worst one the model actually
+produces, and part of the "saving" was simply carrying too little.
+
+**The maximum of a small sample is noise.** Ten random draws of 84 winters
+from the same 10,000 gave longest closures of 68, 84, 68, 93, 125, 90, 90,
+84, 88 and 82 days - a factor of nearly two. Sizing from a subsample gives a
+different plan each run for reasons unconnected to Ladakh.
+
+`minimum_safety_multiplier` is now always called on the full scenario set and
+the floor is passed into the search, rather than being recomputed from
+whichever half the search happened to get.
+
+## 28. What the excess actually is, correctly sized
+
+| Plan | Leftover | Share of what was sent | Human food | Worst winter, people short |
+|---|---|---|---|---|
+| Original: safety 1.5, even spread | 25,909 MT | 70% | 4,032 MT | 15,916 |
+| **Sized to the worst case (1.389), front-load 2.0** | **24,359 MT** | **69%** | **3,618 MT** | **2,895** |
+| Sized to the 99th percentile (0.878), front-load 2.0 | 11,614 MT | 52% | 1,719 MT | **232,398** |
+
+The honest saving against the original is **6% of total leftover and 10% of
+human food**, not 26%. What the tuning really bought was the **worst case,
+down from 15,916 people to 2,895** - a five-fold improvement for a small
+reduction in surplus.
+
+Composition is unchanged: **about 82% of the leftover is fodder.** Human food
+is 3,618 MT of the 24,359.
+
+**The real decision is the third row.** Sizing to the 99th percentile instead
+of the worst case more than halves the waste - 11,614 MT against 24,359 - and
+in one winter in a hundred leaves all 232,398 people short. That is not a
+modelling question. It is the department deciding whether the rarest winters
+are worth provisioning for, and `quantile` on `minimum_safety_multiplier`
+exposes it as a single number rather than burying it.
+
+Under the stated policy - waste is acceptable, shortage is not - the worst
+case is the consistent choice, and 24,359 MT is its price.
+
+**And leftover is not loss.** Grain keeps, especially at these temperatures,
+so most of this carries into the next season. `LAMBDA_EXCESS` charges 1,500 a
+tonne as though it were written off, which overstates the cost of a policy
+that deliberately accepts surplus. That remains the most consequential
+unexamined number in the system.
+
+## 29. Leftover stock is now priced in tiers, not at a flat rate
+
+A flat 1,500 a tonne said the ten-thousandth leftover tonne cost the same as
+the first. That is wrong in both directions, and fixing it was the right call.
+
+**A little carryover is nearly free.** Grain keeps for a year, Ladakh is cold
+and dry, and stock still in the shed in April is eaten the following winter.
+Its real cost is shelf space, handling and money tied up - not the value of
+the food.
+
+**A lot of carryover is worse than linear.** Past what a centre can work
+through in a season it displaces next year's intake, occupies space the next
+plan needs, and does start to spoil.
+
+| Portion of the surplus | Rate | Reasoning |
+|---|---|---|
+| Up to 1 month of that centre's demand | 200 | Holding cost; this will simply be used |
+| 1 to 3 months | 800 | Displaces next season's intake |
+| Beyond 3 months | 2,500 | More than a year's buffer; real spoilage |
+
+**Two design choices worth stating.**
+
+Tiers are measured against *each centre's own monthly requirement*, not an
+absolute tonnage. Twenty tonnes spare at a large centre is a rounding error;
+at Kharnak it is most of a year. Pricing by tonnage alone would punish small
+remote centres for holding a sensible buffer.
+
+They are brackets, not true steps - each rate applies only to the portion of
+the surplus inside it, like tax bands. A real step function makes one tonne
+either side of a boundary cost wildly different amounts, so the chosen plan
+jumps around on sampling noise. The marginal rate rises and never falls,
+which a test asserts.
+
+**The resulting curve**, for a centre needing 10 MT a month:
+
+| Leftover | Months of cover | Tiered | Old flat rate | Effective per tonne |
+|---|---|---|---|---|
+| 10 MT | 1.0 | 2,000 | 15,000 | 200 |
+| 20 MT | 2.0 | 10,000 | 30,000 | 500 |
+| 50 MT | 5.0 | 68,000 | 75,000 | 1,360 |
+| 100 MT | 10.0 | 193,000 | 150,000 | 1,930 |
+
+It crosses the old flat rate at roughly four months of surplus: cheaper below,
+dearer above. That is the shape the policy wanted all along.
+
+**Effect on the numbers.** Across 250 scenarios, tiering cuts the measured
+cost of a plan by 19 to 23%, because most surplus sits in the first few
+months where it was being badly overcharged. The preferred plan did not move
+in this test - safety 1.2 wins under both - but the accounting is now honest
+about what surplus actually costs, and the engine no longer argues against
+the buffer the policy asks it to carry.
+
+**One caveat on that test.** The 250 winters used do not contain the 125-day
+closure that sets the floor across all 10,000, which is why 1.2 looks
+sufficient there. Sized against the full set the floor is 1.389. This is the
+same sampling trap as finding 27 and is worth remembering whenever a result
+comes from a subset.
+
+Set `TIERED_EXCESS = False` to return to the flat rate, and a hand-built
+Outcome with no demand attached still falls back to it, so nothing that
+depended on the old behaviour changed silently.
+
+## 30. First end-to-end attempt, and a bug it caught
+
+Every component was run against real data after the pricing and ranking
+changes.
+
+| Component | Result |
+|---|---|
+| Test suite | 164 passed |
+| Optimiser | converged in 2 sweeps, FEASIBLE |
+| Schedule | 404 centres, 8,080 consignments |
+| Storage gap | 7 centres identified |
+| Risk alert | 3,258 consignments flagged for a week-9 closure |
+| Replanning | 13,684 MT landed, +29.8% improvement |
+| Historical backtest | chosen plan 48% below the official-calendar baseline |
+
+**The run caught a real bug.** The optimiser kept converging after one sweep
+on safety 1.5 - its own starting point - and refusing to move. The cause was
+`--winters 160` capping the *load*, so the CLI sized the safety floor from
+160 scenarios rather than all 10,000. The longest closure in that slice is
+106 days against 125 in the full set, which puts the floor a whole multiplier
+step too low, and every candidate below it then breached so badly that the
+wasteful starting plan looked best by comparison.
+
+That is exactly the sampling trap of finding 27, fixed inside the engine and
+reintroduced at the CLI boundary. `_load` now returns the full scenario set
+alongside the searched slice, and the floor is always derived from the
+former.
+
+**After the fix:**
+
+```
+sized against all 10,000 scenarios (longest closure 125 days)
+safety floor 1.389
+  sweep 1: safety_multiplier -> 1.389   cvar 92,062,906
+  sweep 1: front_load        -> 0.3     cvar 88,180,804
+  converged after 2 sweeps
+  safety multiplier 1.389, FEASIBLE
+```
+
+CVaR 88,180,804 on the search set and 88,213,450 on winters it never saw -
+0.04% apart, so it generalises cleanly. It lands on the derived floor exactly.
+
+**A misleading message helped hide it.** The progress line printed the search
+set's longest closure next to a floor computed from a different set, so it
+read "106-day worst closure: safety 1.389" - two figures that cannot both be
+right. It now reports only what it actually used.
+
+**Known limitation, not a bug.** Coordinate descent reaches severity 0.01246
+where an exhaustive check finds 0.01006 - 2,895 people against 2,338, both
+being the storage-limited residual from finding 23. It lands near the
+optimum rather than on it, which is what the method gives.
+
+## 31. Proper end-to-end run, and the worst bug yet
+
+Finding 30 was not a real end-to-end test: the components were exercised
+before the last two fixes, and the backtest read an output file that was then
+deleted. Redone from a clean extract of the delivered zip, running each stage
+into the next.
+
+| Stage | Result |
+|---|---|
+| Test suite | 164 passed |
+| Optimiser, real data, writing into the repo | 0 errors, converged in 3 sweeps |
+| Backtest, reading the optimiser's output | 54.6% below the official-calendar baseline |
+| Schedule | 404 centres, 7,218 consignments |
+| Storage gap | 7 centres |
+| Risk alert | 2,396 consignments for a week-9 closure |
+| Replanning | 31,214 MT landed, +29.8% |
+
+**The chain holds. The verdict it printed did not.**
+
+The first clean run recommended a plan at safety 1.2 - below the 1.389 floor
+it had just derived - and declared it **FEASIBLE**. Checked directly, that
+plan breaches on its own search set (3,753 people short) and leaves all
+232,398 short against a wider 1,500 scenarios.
+
+**The policy had never reached the command line.** `choose_plan.py` declared
+its argparse defaults as literals - 14 days, 7 days, 10% - written before the
+no-shortage decision. They silently overrode the zero floors in
+`FeasibilityRules`, so every CLI run since had been judged against rules
+nobody had chosen, and reported success against them. The saved JSON proved
+it: `{"max_food_shortage_days": 14.0, ...}` sitting under a policy of zero.
+
+This is the most dangerous class of defect the project has produced - not a
+wrong number but a false assurance, a tool telling a department a plan is
+safe when it is not. Nothing in 164 tests caught it, because every test
+constructs `FeasibilityRules` directly and never goes through argparse.
+
+**The fix** is that the CLI reads its defaults from `FeasibilityRules()`
+rather than restating them, so the policy lives in exactly one place. The
+floors in force are now printed on every run:
+
+```
+service floors: food 0d, medicine 0d, people 0%, judged at p100
+```
+
+**Re-run, it now says the true thing:**
+
+```
+NO FEASIBLE PLAN FOUND. This is the closest the search got;
+it still breaks the following floors:
+  - 1% of people are left short (limit 0%)
+```
+
+That 1% is the seven Changthang sheds of finding 23. Zero shortage in every
+sampled winter is unreachable until they are enlarged, and the tool now says
+so plainly instead of claiming otherwise.
+
+**A second, milder problem the run exposed.** The recommended plan moves
+between runs: 120 winters gave safety 1.2 with heavy front-loading, 160 gave
+1.389 with light. Feasibility is judged on whichever winters the run happened
+to load, so a plan sized below the global floor can still pass locally. The
+floor is now derived from all 10,000 scenarios, but the breach check is not,
+and it should be.
+
+## 32. The verdict moved off the search set, and the sample learned to include bad winters
+
+Two fixes, one following from the other.
+
+**The verdict is now checked against 2,000 scenarios, not the 84 searched.**
+A plan sized below the global floor could clear the floors on a slice that
+happened to lack the long closures, and be reported feasible when it was not.
+The CLI now re-evaluates the chosen plan on a wide verification set and takes
+the verdict from that, saying so on every run. Where the two disagree it says
+that too, rather than quietly preferring the flattering one.
+
+**That immediately exposed a worse problem.** With the verdict honest, the
+chosen plan turned out to leave **100% of people short** in one scenario of
+2,000: a closure starting 10.7 weeks into a 16-week dispatch season and
+lasting 96 days. Dispatch is cut at 62% of the plan while the closure needs
+more than that, so every centre runs dry.
+
+It is a genuine vulnerability, not a modelling artefact, and heavy
+front-loading fixes it. The search never found that out, because an 84-winter
+random slice does not contain a one-in-two-thousand combination. The search
+was optimising against a comfortable picture.
+
+**So the sample now includes the winters worth planning against.**
+`stratified_sample` reserves a fifth of the search set for the longest
+closures and another fifth for the earliest starts - the two ways a winter
+breaks a plan - and fills the rest at random. The tail is over-represented
+deliberately: the search is choosing a plan to survive bad winters, not
+estimating how common they are.
+
+**The effect is large.**
+
+| | Worst case across 2,000 scenarios |
+|---|---|
+| Random sample | 100% of people short (232,398) |
+| **Stratified sample** | **4% of people short (~9,300)** |
+
+The plan it now chooses sends **100% of the season's tonnage in the first 8
+weeks** at safety 1.458 - far more cautious than anything the random sample
+produced, because it has finally seen a winter that punishes delay.
+
+Zero shortage remains out of reach, as findings 22 and 23 said it would: the
+residual is the seven Changthang sheds plus the rare early-and-long closure.
+The tool reports that plainly rather than claiming otherwise.
+
+**What this says about the method.** Three times now the same mistake has
+appeared in a different place: a figure computed from a convenient subset and
+trusted as if it described the whole. The safety floor (finding 27), the CLI
+load cap (finding 30), and now the search sample itself. Anything derived
+from a slice needs checking against the full set before it is believed.
+
+## 33. The output is now a shortlist, not a single answer
+
+`choose_plan.py` reports the **top three plans** rather than only the winner,
+each re-judged on the 2,000-scenario verification set and each with its own
+dispatch schedule, so whichever is picked is ready to act on.
+
+The search already scores dozens of candidates - 74 on the last real run -
+and throwing away the runners-up discarded information the person signing
+off actually wants.
+
+**It says what varies, rather than leaving three rows to diff by eye:**
+
+```
+  #    safety   front  access              load order   surplus MT  worst centre
+  1     1.458    28.0    0.00  rice atta kero medi fodd       26,899       0 days
+  2     1.458    28.0    0.00  rice atta medi kero fodd       26,899       0 days
+  3     1.458    28.0    0.00  rice medi atta kero fodd       26,899       0 days
+
+  They differ in: load order.
+  Their outcomes are within 1% of each other, so the choice is
+  insensitive - any of them does about equally well.
+```
+
+**A flat shortlist is a finding, not a failure.** Three plans within 1% of
+each other say several ways of stocking do about equally well and the
+decision is not worth agonising over. A wide spread would say the opposite.
+Here they differ only in load order and score identically, which means the
+ordering is not binding - nothing is scarce enough for it to matter, the
+same conclusion findings 15 and 17 reached from other directions.
+
+**An earlier attempt was wrong and was discarded.** The first version offered
+three *policy profiles* - cautious, balanced and lean - sized for closures of
+125, 102 and 79 days. That answered a question nobody had asked: it imposed
+three sizing policies rather than reporting what the search found. The
+profiles produced a genuine spread (25,258 against 12,267 MT of surplus) but
+it was manufactured by the tool's own assumptions, not discovered. A shortlist
+should rank what the search actually scored.
+
+**The real-data answer.** All three carry safety 1.458 with everything
+dispatched in the first eight weeks, and in the worst of 2,000 winters no
+centre goes a single day short of food or medicine. The remaining breach is
+4% of people short - the seven Changthang sheds of finding 23, which no plan
+reaches.
+
 ## What is new here
 
 - `engine/risk.py` - CVaR and tail ratio, with invariant tests

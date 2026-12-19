@@ -93,18 +93,29 @@ def load_historical_winters(path: Path) -> list[Winter]:
 
 
 def chosen_from(path: Path) -> Candidate | None:
+    """Read a plan from choose_plan.py's output.
+
+    It now writes a shortlist under "plans"; the top one is taken, since the
+    backtest answers "how would the recommendation have coped". The older
+    single-plan shape is still accepted so an existing file keeps working.
+    """
     if not path.is_file():
         return None
     data = json.loads(path.read_text())
-    plan = data["results"]["cvar"]["plan"]
+    if "plans" in data and data["plans"]:
+        plan = data["plans"][0]["plan"]
+    elif "results" in data:
+        plan = data["results"]["cvar"]["plan"]
+    else:
+        return None
     return Candidate(plan["front_load"], plan["access_priority"],
                      plan["safety_multiplier"], tuple(plan["commodity_order"]))
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--chosen", type=Path, default=Path("chosen_plan.json"),
-                        help="output of choose_plan.py, to include its plan")
+    parser.add_argument("--chosen", type=Path, default=Path("plans.json"),
+                        help="output of choose_plan.py; its top plan is used")
     parser.add_argument("--closures", type=Path, default=CLOSURES)
     parser.add_argument("--out", type=Path, default=Path("backtest_history.json"))
     args = parser.parse_args()

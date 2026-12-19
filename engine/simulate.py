@@ -132,7 +132,10 @@ def _dispatch(
     outcome = Outcome(winter.scenario_id, total_target_mt=total_target,
                       storage_limited_mt=storage_limited,
                       access_weight={cid: access_weights[cid] for cid in sorted(access_weights)},
-                      population={c.centre_id: c.population for c in centres})
+                      population={c.centre_id: c.population for c in centres},
+                      monthly_demand_mt={
+                          c.centre_id: sum(demand[(c.centre_id, k)] for k in COMMODITIES)
+                          for c in centres})
     stranded_mt = 0.0
     in_transit: list[tuple[int, str, str, float]] = []
     for week in range(start_week, PLANNING_WEEKS):

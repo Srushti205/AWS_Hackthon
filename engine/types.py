@@ -98,6 +98,9 @@ class Outcome:
     leftover_mt: dict[tuple[str, str], float] = field(default_factory=dict)
     access_weight: dict[str, float] = field(default_factory=dict)
     population: dict[str, int] = field(default_factory=dict)
+    # Monthly requirement per centre, so leftover can be priced relative to
+    # the centre's own size rather than as an absolute tonnage.
+    monthly_demand_mt: dict[str, float] = field(default_factory=dict)
     transport_cost: float = 0.0
     undelivered_mt: float = 0.0
     delivered_mt: float = 0.0

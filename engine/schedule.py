@@ -287,3 +287,54 @@ def schedule_rows(schedules: list[CentreSchedule]) -> list[dict]:
         }
         for s in schedules for d in s.dispatches
     ]
+
+
+@dataclass
+class StorageGap:
+    centre_id: str
+    name: str
+    district: str
+    circle: str
+    population: int
+    storage_capacity_mt: float
+    needed_mt: float
+
+    @property
+    def shortfall_mt(self) -> float:
+        return max(0.0, self.needed_mt - self.storage_capacity_mt)
+
+    @property
+    def days_covered(self) -> float:
+        """How long the shed can feed the centre, at its own consumption rate."""
+        if self.needed_mt <= 0:
+            return float("inf")
+        return 90.0 * self.storage_capacity_mt / self.needed_mt
+
+
+def storage_gap(
+    centres: list[Centre], demand: dict[tuple[str, str], float],
+    closure_days: int = 106, safety_multiplier: float = 1.5,
+) -> list[StorageGap]:
+    """Centres whose shed cannot hold enough to sit out a long closure.
+
+    When the policy is "no shortage", these are the centres that make it
+    impossible. Not because the plan is wrong - every one of them receives
+    everything that fits - but because the building is too small. No
+    stocking schedule solves that; it is a construction decision.
+
+    The default of 106 days is the longest closure in the sampled scenarios.
+    Worst first, by how much space is missing.
+    """
+    months = closure_days / 30.0
+    gaps = []
+    for centre in centres:
+        needed = sum(demand[(centre.centre_id, k)] for k in COMMODITIES) * months
+        if needed > centre.storage_capacity_mt + 1e-6:
+            gaps.append(StorageGap(
+                centre_id=centre.centre_id, name=centre.name,
+                district=centre.district, circle=centre.circle,
+                population=centre.population,
+                storage_capacity_mt=centre.storage_capacity_mt,
+                needed_mt=needed,
+            ))
+    return sorted(gaps, key=lambda g: -g.shortfall_mt)

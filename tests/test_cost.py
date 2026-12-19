@@ -7,6 +7,7 @@ import pytest
 
 import engine
 from engine import Outcome, breakdown, score, simulate
+from engine.cost import LAMBDA_EXCESS, SHORTAGE_DAY_VALUE
 from engine.fixtures import toy_case
 from engine.plan import even_spread_plan, flat_six_month_plan
 
@@ -31,7 +32,7 @@ def test_hand_computed_breakdown() -> None:
     )
     assert breakdown(outcome) == {
         "weighted_shortage_days": 23.0,
-        "shortage_cost": 575000.0,
+        "shortage_cost": 23.0 * SHORTAGE_DAY_VALUE,
         "excess_mt": 2.0,
         "excess_cost": 3000.0,
         "transport_cost": 1234.5,
@@ -43,16 +44,18 @@ def test_hand_computed_breakdown() -> None:
         # to 1.0 and the costs above are unchanged by it.
         "affected_person_days": 0.0,
         "people_affected": 0.0,
-        "total": 579234.5,
+        "total": 23.0 * SHORTAGE_DAY_VALUE + 2.0 * LAMBDA_EXCESS + 1234.5,
     }
-    assert score(outcome) == 579234.5
+    assert score(outcome) == (23.0 * SHORTAGE_DAY_VALUE
+                              + 2.0 * LAMBDA_EXCESS + 1234.5)
 
 
 def test_access_weight_and_missing_weight() -> None:
     road = Outcome(0, shortage_days={("a", "rice"): 2.0}, access_weight={"a": 1.0})
     walk = replace(road, access_weight={"a": 7.0})
     missing = replace(road, access_weight={})
-    assert score(road) == score(missing) == 150000.0
+    # 2 shortage-days of rice at criticality 3.0, access weight 1.0.
+    assert score(road) == score(missing) == 2.0 * 3.0 * SHORTAGE_DAY_VALUE
     assert score(walk) == 7 * score(road)
 
 
