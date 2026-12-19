@@ -25,6 +25,32 @@ def planning_start(winter: Winter) -> date:
     return date(year, PLANNING_START_MONTH, PLANNING_START_DAY)
 
 
+# Weekly transport ceiling.
+#
+# Switched off: the fleet is not being modelled for now, so dispatch is
+# limited by the plan's own weekly schedule and by what each centre's store
+# will hold, and not by how much haulage exists in a given week.
+#
+# The logic is kept rather than deleted, because the ceiling is real in the
+# field and will matter once the fleet is costed. Set WEEKLY_CAPACITY_LIMIT
+# back to True to reinstate it, or pass week_capacity_mt explicitly, which
+# always wins regardless of this flag.
+#
+# Note what this does NOT remove: transport is still costed per tonne-km with
+# the walk-in premium, and consignments still take one week to reach a road or
+# track centre and two to reach a walk-in one, so late dispatches can still be
+# stranded by an early closure.
+WEEKLY_CAPACITY_LIMIT = False
+
+
+def _week_capacity(week_capacity_mt: float | None, total_target: float) -> float:
+    if week_capacity_mt is not None:
+        return week_capacity_mt
+    if WEEKLY_CAPACITY_LIMIT:
+        return total_target / DEFAULT_CAPACITY_DIVISOR
+    return float("inf")
+
+
 def _clamp_to_storage(
     remaining: dict[tuple[str, str], float], centres: list[Centre],
     commodity_order: tuple[str, ...],
@@ -78,6 +104,9 @@ def _dispatch(
     plan: Plan, winter: Winter, centres: list[Centre],
     demand: dict[tuple[str, str], float], access_weights: dict[str, float],
     week_capacity_mt: float | None,
+    trace: list[dict] | None = None,
+    start_week: int = 0,
+    initial_stock: dict[tuple[str, str], float] | None = None,
 ) -> tuple[Outcome, dict[tuple[str, str], float]]:
     centres = sorted(centres, key=lambda c: c.centre_id)
     start = planning_start(winter)
@@ -87,8 +116,17 @@ def _dispatch(
                  for c in centres for k in COMMODITIES}
     remaining, storage_limited = _clamp_to_storage(remaining, centres, plan.commodity_order)
     total_target = sum(remaining.values())
-    capacity = total_target / DEFAULT_CAPACITY_DIVISOR if week_capacity_mt is None else week_capacity_mt
+    capacity = _week_capacity(week_capacity_mt, total_target)
+
+    # Mid-season replanning. Stock already at a centre counts against its
+    # target, so the remaining schedule tops up rather than starting over,
+    # and it occupies shelf space that later consignments cannot use.
     on_hand = dict.fromkeys(remaining, 0.0)
+    if initial_stock:
+        for key, amount in initial_stock.items():
+            if key in on_hand:
+                on_hand[key] = amount
+                remaining[key] = max(0.0, remaining[key] - amount)
     occupied = on_hand.copy()  # Landed stock plus reserved space for arrivals.
     by_id = {c.centre_id: c for c in centres}
     outcome = Outcome(winter.scenario_id, total_target_mt=total_target,
@@ -97,7 +135,7 @@ def _dispatch(
                       population={c.centre_id: c.population for c in centres})
     stranded_mt = 0.0
     in_transit: list[tuple[int, str, str, float]] = []
-    for week in range(PLANNING_WEEKS):
+    for week in range(start_week, PLANNING_WEEKS):
         future = []
         for arrival_week, cid, commodity, amount in in_transit:
             if arrival_week <= week:
@@ -116,11 +154,25 @@ def _dispatch(
             if c.walk_hours > 0:
                 outcome.transport_cost += amount * c.walk_hours * WALK_IN_PREMIUM_PER_MT_HOUR
             arrival_week = week + TRAVEL_WEEKS[c.access_class]
-            if start + timedelta(weeks=arrival_week) < winter.closure_start:
+            arrives_in_time = start + timedelta(weeks=arrival_week) < winter.closure_start
+            if arrives_in_time:
                 in_transit.append((arrival_week, cid, commodity, amount))
                 occupied[(cid, commodity)] += amount
             else:
                 stranded_mt += amount
+            # Recording the decision, not changing it: the schedule and the
+            # explanation are built from exactly the dispatch that ran, rather
+            # than from a replay that could drift away from it.
+            if trace is not None:
+                trace.append({
+                    "week": week,
+                    "centre_id": cid,
+                    "commodity": commodity,
+                    "mt": amount,
+                    "dispatch_date": (start + timedelta(weeks=week)).isoformat(),
+                    "arrival_week": arrival_week,
+                    "stranded": not arrives_in_time,
+                })
     # Eligible arrivals after the last planning week still reach their destination.
     for _, cid, commodity, amount in in_transit:
         on_hand[(cid, commodity)] += amount
@@ -159,6 +211,8 @@ def simulate_naive(
     demand: dict[tuple[str, str], float] | None = None,
     access_weights: dict[str, float] | None = None,
     week_capacity_mt: float | None = None,
+    start_week: int = 0,
+    initial_stock: dict[tuple[str, str], float] | None = None,
 ) -> Outcome:
     """Reference implementation retained as the oracle for vectorised isolation.
 
@@ -166,7 +220,7 @@ def simulate_naive(
     """
     demand = build_demand_table(centres) if demand is None else demand
     access_weights = build_access_weights(centres) if access_weights is None else access_weights
-    outcome, on_hand = _dispatch(plan, winter, centres, demand, access_weights, week_capacity_mt)
+    outcome, on_hand = _dispatch(plan, winter, centres, demand, access_weights, week_capacity_mt, start_week=start_week, initial_stock=initial_stock)
     weeks_isolated = max(MIN_ISOLATION_WEEKS, round(winter.duration_days / DAYS_PER_WEEK))
     _isolate_naive(outcome, on_hand, demand, weeks_isolated)
     return outcome
@@ -177,6 +231,8 @@ def simulate(
     demand: dict[tuple[str, str], float] | None = None,
     access_weights: dict[str, float] | None = None,
     week_capacity_mt: float | None = None,
+    start_week: int = 0,
+    initial_stock: dict[tuple[str, str], float] | None = None,
 ) -> Outcome:
     """Pass demand and access_weights when searching: both are scenario-invariant.
 
@@ -186,7 +242,9 @@ def simulate(
     """
     demand = build_demand_table(centres) if demand is None else demand
     access_weights = build_access_weights(centres) if access_weights is None else access_weights
-    outcome, on_hand = _dispatch(plan, winter, centres, demand, access_weights, week_capacity_mt)
+    outcome, on_hand = _dispatch(plan, winter, centres, demand, access_weights,
+                                 week_capacity_mt, start_week=start_week,
+                                 initial_stock=initial_stock)
     # One canonical index mapping for both arrays, independent of caller dict order.
     keys = tuple(on_hand)
     shape = (len(centres), len(COMMODITIES))

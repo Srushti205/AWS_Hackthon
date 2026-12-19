@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 from .plan import ROAD_ACCESS_WEIGHT
-from .types import CRITICALITY, Outcome
+from collections.abc import Mapping
+
+from .types import COMMODITIES, CRITICALITY, Outcome
 
 SHORTAGE_DAY_VALUE = 25000.0
 LAMBDA_EXCESS = 1500.0
@@ -49,11 +51,51 @@ def population_factor(outcome: Outcome, centre_id: str) -> float:
     return population / REFERENCE_POPULATION
 
 
-def _components(outcome: Outcome) -> tuple[float, float]:
+def describe_priorities(criticality: Mapping[str, float] | None) -> str:
+    """One line saying which priorities are in force, and how they differ.
+
+    A run that quietly used something other than the documented default would
+    produce numbers nobody could reproduce, so every report states this.
+    """
+    weights = resolve_criticality(criticality)
+    order = sorted(weights, key=lambda k: -weights[k])
+    listed = ", ".join(f"{k} {weights[k]:g}" for k in order)
+    changed = [f"{k} {CRITICALITY[k]:g}->{weights[k]:g}"
+               for k in sorted(weights) if weights[k] != CRITICALITY[k]]
+    if not changed:
+        return f"{listed}  (default)"
+    return f"{listed}  (OVERRIDDEN: {', '.join(changed)})"
+
+
+def resolve_criticality(criticality: Mapping[str, float] | None) -> Mapping[str, float]:
+    """Validate a caller's commodity priorities, or fall back to the defaults.
+
+    CRITICALITY used to be reachable only by editing types.py, which is the
+    wrong place for it: these numbers say how much worse a medicine shortage
+    is than a fodder shortage, and that is a departmental judgement, not a
+    constant of the code. Every scoring path now accepts an override.
+    """
+    if criticality is None:
+        return CRITICALITY
+    missing = [k for k in COMMODITIES if k not in criticality]
+    if missing:
+        raise ValueError(f"criticality is missing commodities: {missing}")
+    bad = {k: v for k, v in criticality.items() if v <= 0}
+    if bad:
+        raise ValueError(
+            f"criticality must be positive; a zero or negative weight makes a "
+            f"shortage free or rewarded: {bad}")
+    return criticality
+
+
+def _components(
+    outcome: Outcome, criticality: Mapping[str, float] | None = None,
+) -> tuple[float, float]:
+    weights = resolve_criticality(criticality)
     # Stable summation order makes caller dictionary insertion order irrelevant.
     weighted_shortage = sum((outcome.shortage_days[key]
                              * outcome.access_weight.get(key[0], ROAD_ACCESS_WEIGHT)
-                             * CRITICALITY[key[1]]
+                             * weights[key[1]]
                              * population_factor(outcome, key[0])
                              for key in sorted(outcome.shortage_days)), 0.0)
     excess = sum((outcome.leftover_mt[key] for key in sorted(outcome.leftover_mt)), 0.0)
@@ -70,16 +112,18 @@ def affected_person_days(outcome: Outcome) -> float:
                 for key in sorted(outcome.shortage_days)), 0.0)
 
 
-def score(outcome: Outcome) -> float:
+def score(outcome: Outcome, criticality: Mapping[str, float] | None = None) -> float:
     """Price shortages, surplus and transport without knowing the original plan."""
-    weighted_shortage, excess = _components(outcome)
+    weighted_shortage, excess = _components(outcome, criticality)
     return (weighted_shortage * SHORTAGE_DAY_VALUE + excess * LAMBDA_EXCESS
             + outcome.transport_cost * LAMBDA_TRANSPORT)
 
 
-def breakdown(outcome: Outcome) -> dict[str, float]:
+def breakdown(
+    outcome: Outcome, criticality: Mapping[str, float] | None = None,
+) -> dict[str, float]:
     """Expose the same score arithmetic so policy tradeoffs remain inspectable."""
-    weighted_shortage, excess = _components(outcome)
+    weighted_shortage, excess = _components(outcome, criticality)
     shortage_cost = weighted_shortage * SHORTAGE_DAY_VALUE
     excess_cost = excess * LAMBDA_EXCESS
     transport_cost = outcome.transport_cost * LAMBDA_TRANSPORT

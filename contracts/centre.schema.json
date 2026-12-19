@@ -1,0 +1,101 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "centre_id": {
+      "title": "Centre Id",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "district": {
+      "title": "District",
+      "type": "string"
+    },
+    "circle": {
+      "title": "Circle",
+      "type": "string"
+    },
+    "lat": {
+      "title": "Lat",
+      "type": "number"
+    },
+    "lon": {
+      "title": "Lon",
+      "type": "number"
+    },
+    "altitude_m": {
+      "title": "Altitude M",
+      "type": "number"
+    },
+    "souls_phh": {
+      "minimum": 0,
+      "title": "Souls Phh",
+      "type": "integer"
+    },
+    "cards_aay": {
+      "minimum": 0,
+      "title": "Cards Aay",
+      "type": "integer"
+    },
+    "souls_npnh": {
+      "minimum": 0,
+      "title": "Souls Npnh",
+      "type": "integer"
+    },
+    "households": {
+      "minimum": 0,
+      "title": "Households",
+      "type": "integer"
+    },
+    "road_distance_km": {
+      "minimum": 0,
+      "title": "Road Distance Km",
+      "type": "number"
+    },
+    "walk_hours": {
+      "minimum": 0,
+      "title": "Walk Hours",
+      "type": "number"
+    },
+    "access_class": {
+      "enum": [
+        "road",
+        "track",
+        "walk_in"
+      ],
+      "title": "Access Class",
+      "type": "string"
+    },
+    "storage_capacity_mt": {
+      "minimum": 0,
+      "title": "Storage Capacity Mt",
+      "type": "number"
+    },
+    "depot": {
+      "title": "Depot",
+      "type": "string"
+    }
+  },
+  "required": [
+    "centre_id",
+    "name",
+    "district",
+    "circle",
+    "lat",
+    "lon",
+    "altitude_m",
+    "souls_phh",
+    "cards_aay",
+    "souls_npnh",
+    "households",
+    "road_distance_km",
+    "walk_hours",
+    "access_class",
+    "storage_capacity_mt",
+    "depot"
+  ],
+  "title": "Centre",
+  "type": "object"
+}

@@ -1,0 +1,18 @@
+{
+  "status": "seeded with one hand-verified bulletin; backfill with ingest/fetch_dgre_avalanche.py",
+  "why_only_one": "drdo.gov.in is not reachable from the analysis sandbox (the egress proxy refuses the host), so the bulletins could not be fetched in bulk here. The ingester is written and its parser is unit-tested against three real bulletin layouts; it needs an environment with egress, which the project's AWS account has.",
+  "what_this_row_proves": "On 2025-03-04, inside the 2024-25 closure window of 27 Feb to 1 Apr, DGRE rated Kargil at danger level 4 (Red - highly unsafe, large avalanches likely from most paths) and Leh at level 2. The closure dates come from news reporting; this is an independent official witness to the same event.",
+  "backfill_command": "python ingest/fetch_dgre_avalanche.py --start 2017-11-01 --end 2025-05-31",
+  "danger_scale": {
+    "1": "Green - generally safe, isolated instability may exist",
+    "2": "Yellow - partly unsafe, a few paths loaded with unstable snow",
+    "3": "Orange - unsafe, some paths loaded with deep unstable snow",
+    "4": "Red - highly unsafe, large avalanches likely from most paths",
+    "5": "Black - extremely unsafe, large avalanches likely from all paths"
+  },
+  "caveats": [
+    "Bulletins lapse outside the snow season, so missing dates are expected.",
+    "The AWB season label inside the PDF is unreliable - the 04-03-2025 bulletin is labelled 'AWB No: 2023-24 124'. Use the filename date.",
+    "The level is per district, with an altitude threshold. A centre below the threshold is not under that level."
+  ]
+}

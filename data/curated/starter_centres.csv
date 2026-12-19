@@ -1,0 +1,13 @@
+centre_id,name,district,circle,lat,lon,altitude_m,souls_phh,cards_aay,souls_npnh,households,road_distance_km,walk_hours,access_class,storage_capacity_mt,depot
+LEH-ZAN-001,Padum Starter Centre,Kargil,Zanskar,33.4667,76.8833,3669.0,420,80,210,350,240.0,0.0,road,180.0,Padum Depot
+LEH-ZAN-002,Karsha Starter Centre,Kargil,Zanskar,33.512,76.917,3550.0,310,55,125,240,8.0,1.5,track,90.0,Padum Depot
+LEH-ZAN-003,Abran Starter Centre,Kargil,Zanskar,33.39,76.77,3725.0,260,48,110,205,35.0,5.0,walk_in,55.0,Padum Depot
+LEH-ZAN-004,Raru Starter Centre,Kargil,Zanskar,33.452,76.82,3680.0,225,42,95,180,12.0,3.0,track,50.0,Padum Depot
+LEH-ZAN-005,Stongdey Starter Centre,Kargil,Zanskar,33.56,76.9,3605.0,340,64,150,270,18.0,2.5,track,75.0,Padum Depot
+LEH-ZAN-006,Phugtal Starter Centre,Kargil,Zanskar,33.265,77.14,3900.0,190,36,82,150,55.0,8.0,walk_in,40.0,Padum Depot
+LEH-NYO-007,Nyoma Starter Centre,Leh,Changthang / Nyoma,33.202,78.652,4141.0,520,98,210,410,180.0,0.0,road,220.0,Nyoma Depot
+LEH-NYO-008,Hanle Starter Centre,Leh,Changthang / Nyoma,32.793,78.965,4515.0,280,52,120,220,160.0,0.0,road,130.0,Nyoma Depot
+LEH-NYO-009,Korzok Starter Centre,Leh,Changthang / Nyoma,32.968,78.254,4545.0,210,40,88,170,48.0,4.0,track,70.0,Nyoma Depot
+LEH-NYO-010,Chushul Starter Centre,Leh,Changthang / Nyoma,33.597,78.606,4358.0,250,46,105,200,110.0,0.0,road,100.0,Nyoma Depot
+LEH-NYO-011,Demchok Starter Centre,Leh,Changthang / Nyoma,32.685,79.458,4150.0,170,31,72,135,85.0,6.0,walk_in,45.0,Nyoma Depot
+LEH-NYO-014,Kharnak Starter Centre,Leh,Changthang / Nyoma,33.102,78.42,4572.0,145,27,65,115,75.0,7.0,walk_in,35.0,Nyoma Depot
