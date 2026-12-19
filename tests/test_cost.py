@@ -36,8 +36,13 @@ def test_hand_computed_breakdown() -> None:
         "excess_cost": 3000.0,
         "transport_cost": 1234.5,
         "undelivered_mt": 4.0,
+        "storage_limited_mt": 0.0,
         "delivered_mt": 8.0,
         "centres_short": 2.0,
+        # No population on this hand-built Outcome, so the weighting falls back
+        # to 1.0 and the costs above are unchanged by it.
+        "affected_person_days": 0.0,
+        "people_affected": 0.0,
         "total": 579234.5,
     }
     assert score(outcome) == 579234.5

@@ -1,0 +1,3 @@
+bulletin_date,district,danger_level,altitude_threshold_m,source_url,verification
+2025-03-04,Kargil,4,3200,https://drdo.gov.in/drdo/sites/default/files/2025-03/DGRE_AWB_04-Mar-2025.pdf,hand-verified from the PDF
+2025-03-04,Leh,2,3500,https://drdo.gov.in/drdo/sites/default/files/2025-03/DGRE_AWB_04-Mar-2025.pdf,hand-verified from the PDF

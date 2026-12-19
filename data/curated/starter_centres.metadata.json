@@ -1,0 +1,5 @@
+{
+  "is_mock": true,
+  "row_count": 12,
+  "description": "Synthetic Ladakh handoff fixtures; replace with authoritative 404-row centres.parquet."
+}

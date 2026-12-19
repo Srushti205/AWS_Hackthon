@@ -13,16 +13,35 @@ from .types import Centre, Winter
 
 # Invented fixture settings, including otherwise unspecified distribution parameters.
 FIXTURE_SEASON_YEAR = 2026
-EARLIEST_CLOSURE = date(FIXTURE_SEASON_YEAR, 12, 15)
-LATEST_CLOSURE = date(FIXTURE_SEASON_YEAR + 1, 3, 5)
+# Widened to span the model's sampled closure starts (1 Nov to 30 Apr) rather
+# than the narrow mid-December to early-March window these fixtures used.
+# The narrow window hid a real effect: access_priority only changes what is on
+# hand at isolation when the closure truncates the dispatch window. With every
+# closure starting late, everything shipped regardless of priority, so varying
+# access_priority moved cargo between weeks and left the score byte-identical.
+# Early closures are exactly the case access prioritisation exists to hedge.
+EARLIEST_CLOSURE = date(FIXTURE_SEASON_YEAR, 11, 1)
+LATEST_CLOSURE = date(FIXTURE_SEASON_YEAR + 1, 4, 30)
 CLOSURE_EARLY_SKEW = 2.0
-DURATION_MEDIAN_DAYS = 69.0
-DURATION_LOG_SIGMA = 0.45
-DURATION_MIN_DAYS, DURATION_MAX_DAYS = 20, 150
+# Shaped to match the closure model's current output rather than the old
+# five-winter record. Zojila closures have shortened sharply as BRO's clearance
+# capability improved - the fitted model's sampled durations now have a median
+# near 35 days and a 90th percentile near 54, where these fixtures previously
+# assumed a 69-day median. Anything tuned against the old numbers was tuned for
+# closures twice as long as the model expects. Still invented figures: they
+# imitate the shape of the real distribution, they are not drawn from it.
+DURATION_MEDIAN_DAYS = 35.0
+DURATION_LOG_SIGMA = 0.34
+DURATION_MIN_DAYS, DURATION_MAX_DAYS = 20, 200
 CIRCLES = ("Zanskar", "Changthang", "Nyoma", "Khaltsi", "Nubra", "Durbuk")
 WALK_SHARE, TRACK_SHARE = 0.15, 0.20
 WALK_HOURS = (3.0, 6.0, 12.0, 24.0)
 POPULATION_MIN, POPULATION_MAX = 60, 900
+# Invented card-category shares. Real ration cards split across AAY, PHH and
+# NPHH, and AAY is paid per card (35 kg) while the others are paid per person
+# (5 kg). Leaving AAY at zero, as these fixtures once did, left the per-card
+# branch of foodgrain_kg_per_month unexercised by every test in the suite.
+AAY_CARD_SHARE, NPNH_SOUL_SHARE = 0.16, 0.36
 PEOPLE_PER_HOUSEHOLD = 5
 STORAGE_MIN_MT, STORAGE_MAX_MT = 15.0, 90.0
 DISTANCE_MIN_KM, DISTANCE_MAX_KM = 15.0, 220.0
@@ -64,10 +83,16 @@ def make_centres(n: int = 40, seed: int = 11) -> list[Centre]:
         access, walking, population, storage, distance, circle = values[i * 6:(i + 1) * 6]
         kind = "walk_in" if access < WALK_SHARE else "track" if access < WALK_SHARE + TRACK_SHARE else "road"
         souls = POPULATION_MIN + int(population * (POPULATION_MAX - POPULATION_MIN + 1))
+        households = round(souls / PEOPLE_PER_HOUSEHOLD)
+        # Split the population across the three categories the way a real
+        # centre's cards do, so both entitlement branches carry load.
+        cards_aay = round(households * AAY_CARD_SHARE)
+        souls_npnh = round(souls * NPNH_SOUL_SHARE)
+        souls_phh = souls - souls_npnh - cards_aay * PEOPLE_PER_HOUSEHOLD
         centres.append(Centre(
             f"centre-{i:04d}", f"Invented centre {i}", "Invented district",
             CIRCLES[int(circle * len(CIRCLES))], SYNTHETIC_LAT, SYNTHETIC_LON,
-            SYNTHETIC_ALTITUDE_M, souls, 0, 0, round(souls / PEOPLE_PER_HOUSEHOLD),
+            SYNTHETIC_ALTITUDE_M, max(souls_phh, 0), cards_aay, souls_npnh, households,
             DISTANCE_MIN_KM + distance * (DISTANCE_MAX_KM - DISTANCE_MIN_KM),
             WALK_HOURS[int(walking * len(WALK_HOURS))] if kind == "walk_in" else 0.0,
             kind, STORAGE_MIN_MT + storage * (STORAGE_MAX_MT - STORAGE_MIN_MT), "Invented depot",

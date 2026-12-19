@@ -1,0 +1,32 @@
+centre_name,district,circle,altitude_m,distance_km,souls,walk_hours,remarks,source_url,height_ft,ration_cards,souls_estimated,souls_basis,access_class,access_basis
+Thangsoo,Kargil,Zanskar,3962.4,30,80,,,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,13000,14,,published,track,high-reach list; 30 km from existing sale centre
+Kargyak,Kargil,Zanskar,4267.2,35,302,,,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,14000,60,,published,track,high-reach list; 35 km from existing sale centre
+Sapi,Kargil,Shargole,3962.4,55,211,,,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,13000,64,,published,track,high-reach list; 55 km from existing sale centre
+Pacharee,Kargil,Chiktan,3962.4,45,75,,,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,13000,19,,published,track,high-reach list; 45 km from existing sale centre
+Lamsoo,Kargil,,3657.6,15,210,,circle not stated in source,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,12000,39,,published,track,high-reach list; 15 km from existing sale centre
+Sandoo,Kargil,,3657.6,17,280,,circle not stated in source,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,12000,53,,published,track,high-reach list; 17 km from existing sale centre
+Sankoo Ichoo,Kargil,,4267.2,17,184,,circle not stated in source,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,14000,24,,published,track,high-reach list; 17 km from existing sale centre
+Pangbar,Kargil,,3962.4,13,213,,circle not stated in source,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,13000,46,,published,track,high-reach list; 13 km from existing sale centre
+Yarchoks,Kargil,,3657.6,12,133,,circle not stated in source,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,12000,18,,published,track,high-reach list; 12 km from existing sale centre
+Sharchey,Kargil,Batalik,4114.8,30,249,,listed as Batalik Sharchey; circle inferred from name,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,13500,44,,published,track,high-reach list; 30 km from existing sale centre
+Waris/Fastan,Leh,Nubra,3657.6,,,3.0,From Sunido to Fastan it is 3hrs walk,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,12000,59,300,cards x 5.08 souls per card,walk_in,explicit walk time in source remarks
+Khardong/Khalsar/Rongdo/Rongjuk/Tsati,Leh,Nubra,4419.6,,,,grouped multi-village centre,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,14500,230,1168,cards x 5.08 souls per card,track,high-reach list; no walk time published
+Udmaroo,Leh,Nubra,2987.0,,,,,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,9800,83,422,cards x 5.08 souls per card,track,high-reach list; no walk time published
+Changmar,Leh,Nubra,3048.0,,,,,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,10000,12,61,cards x 5.08 souls per card,track,high-reach list; no walk time published
+Kharnak,Leh,Nyoma,4572.0,,,,highest centre in the list,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,15000,34,173,cards x 5.08 souls per card,track,high-reach list; no walk time published
+Demjok,Leh,Nyoma,4114.8,,,,,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,13500,41,208,cards x 5.08 souls per card,track,high-reach list; no walk time published
+Sriyul,Leh,Nyoma,4541.5,,,3.0,From Nee village its 3hrs walk,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,14900,44,224,cards x 5.08 souls per card,walk_in,explicit walk time in source remarks
+Tsaga,Leh,Nyoma,3962.4,,,,,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,13000,43,218,cards x 5.08 souls per card,track,high-reach list; no walk time published
+Teri,Leh,Nyoma,4114.8,,,,,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,13500,36,183,cards x 5.08 souls per card,track,high-reach list; no walk time published
+Rellay Eching,Leh,Nyoma,4114.8,,,,,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,13500,13,66,cards x 5.08 souls per card,track,high-reach list; no walk time published
+Koyul,Leh,Nyoma,4486.0,,,,,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,14718,202,1026,cards x 5.08 souls per card,track,high-reach list; no walk time published
+Korzok/Tegazung,Leh,Nyoma,4419.6,,,,grouped multi-village centre,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,14500,230,1168,cards x 5.08 souls per card,track,high-reach list; no walk time published
+Domkhar Phoo,Leh,Khaltsi,3017.5,,,,,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,9900,45,229,cards x 5.08 souls per card,track,high-reach list; no walk time published
+Kanji,Leh,Khaltsi,3749.0,,,,,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,12300,50,254,cards x 5.08 souls per card,track,high-reach list; no walk time published
+Fotoksar,Leh,Khaltsi,4267.2,,,,,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,14000,59,300,cards x 5.08 souls per card,track,high-reach list; no walk time published
+Youlchung,Leh,Khaltsi,4267.2,,,,,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,14000,30,152,cards x 5.08 souls per card,track,high-reach list; no walk time published
+Lingshet,Leh,Khaltsi,4236.7,,,,,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,13900,200,1016,cards x 5.08 souls per card,track,high-reach list; no walk time published
+Neeraks,Leh,Khaltsi,3596.6,,,,,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,11800,20,102,cards x 5.08 souls per card,track,high-reach list; no walk time published
+Dipling,Leh,Khaltsi,3810.0,,,,,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,12500,30,152,cards x 5.08 souls per card,track,high-reach list; no walk time published
+Sku/Markha/Hankar,Leh,Leh,3535.7,,,24.0,From Chiling village its 24hrs walk upto Hankar village,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,11600,85,432,cards x 5.08 souls per card,walk_in,explicit walk time in source remarks
+Chuchul,Leh,Durbuk,4419.6,,,,,https://fcscakashmir.jk.gov.in/High%20Reaches.pdf,14500,379,1925,cards x 5.08 souls per card,track,high-reach list; no walk time published
