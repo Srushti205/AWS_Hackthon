@@ -1,0 +1,56 @@
+export default {
+  ui: {
+    botName: "द विंटर गार्डियन",
+    subtitle: "तुमचा हिवाळी पुरवठा इंटेलिजन्स सहाय्यक.",
+    placeholder: "साठा, तुटवडा, मार्ग किंवा What-if बद्दल विचारा...",
+    send: "पाठवा",
+    clear: "साफ करा",
+    close: "बंद करा",
+    thinking: "संचयच्या थेट डेटाचे विश्लेषण सुरू आहे...",
+    languageLabel: "भाषा",
+    errorPrefix: "सध्या उत्तर देता आले नाही:",
+    welcome:
+      "नमस्कार! मी **द विंटर गार्डियन** आहे — संचयचा सप्लाय इंटेलिजन्स सहाय्यक. मी थेट demand, allocation, fleet capacity, shortage आणि हिवाळी सिमुलेशन डेटा तपासून तुमच्या प्रश्नांची उत्तरे देतो आणि What-if चाचण्या चालवतो.",
+    initialSuggestions: [
+      "सर्वात जास्त धोका असलेली केंद्रे कोणती आहेत?",
+      "साठा शिल्लक / unallocated का राहिला आहे?",
+      "सध्याची dispatch योजना समजावून सांगा.",
+      "सर्वात मोठ्या पुरवठा अडचणी कोणत्या आहेत?",
+      "तुटवडा (shortages) कसा कमी करता येईल?",
+      "हिवाळी सिमुलेशन समजावून सांगा.",
+    ],
+  },
+  labels: {
+    whatHappened: "काय घडले",
+    whyItHappened: "हे का घडले",
+    constraintCause: "कारणीभूत डेटा आणि मर्यादा",
+    recommendation: "सुधारणेचे उपाय",
+    baseline: "मूळ योजना (Baseline)",
+    hypothetical: "What-If",
+    delta: "बदल",
+    metric: "घटक",
+    delivered: "पोहोचवलेला साठा (Delivered)",
+    undelivered: "न पोहोचलेला (Undelivered)",
+    target: "उद्दिष्ट (Target)",
+    deliveryRate: "वितरण प्रमाण",
+    centresShort: "तुटवडा असलेली केंद्रे",
+    shortageDays: "Shortage Days",
+    scoreTotal: "धोरण गुणांक (Score)",
+    transportCost: "वाहतूक खर्च",
+    trips: "वाहन फेऱ्या",
+  },
+  fallback: {
+    clarifyTitle: "कृपया तुम्हाला नेमके काय विचारायचे आहे ते स्पष्ट करा?",
+    clarifyBody: "तुमचा प्रश्न एकापेक्षा जास्त विषयांशी संबंधित आहे. तुम्हाला यापैकी काय जाणून घ्यायचे आहे?",
+    offTopic:
+      "मी संचयच्या हिवाळी पुरवठा नियोजनात (demand estimation, allocation, fleet capacity, storage, shortages आणि simulation) मदत करतो. कृपया पुरवठा नियोजनाशी संबंधित प्रश्न विचारा.",
+    unknown:
+      "तुम्हाला नेमके काय विचारायचे आहे हे मला स्पष्ट झाले नाही. तुम्ही demand, allocation, वाहतूक, storage, shortages किंवा हिवाळी सिमुलेशनबद्दल विचारत आहात का?",
+    suggestions: [
+      "सर्वात जास्त धोका असलेली केंद्रे कोणती आहेत?",
+      "साठा शिल्लक / unallocated का राहिला आहे?",
+      "जर आपण 5 ट्रक वाढवले तर काय होईल?",
+      "मागणी (demand) कशी मोजली जाते?",
+    ],
+  },
+};

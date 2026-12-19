@@ -1,1 +1,49 @@
 @import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+@import "leaflet.markercluster/dist/MarkerCluster.Default.css";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Manrope", system-ui, -apple-system, sans-serif;
+  --color-bg: #F4F7F6;
+  --color-surface: #FFFFFF;
+  --color-primary: #1B433B;
+  --color-secondary: #3E6F64;
+  --color-accent: #9BBDB3;
+  --color-warning: #C18B52;
+  --color-ink: #1F302C;
+  --color-muted: #5B6D68;
+  --color-border: #DCE5E2;
+  --color-success: #287A58;
+  --color-danger: #B54747;
+  --color-info: #2E6659;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #F4F7F6;
+    color: #1F302C;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.leaflet-container {
+  font-family: var(--font-sans);
+}
+
+@media print {
+  body {
+    background-color: #ffffff;
+  }
+  section {
+    break-inside: avoid;
+  }
+}

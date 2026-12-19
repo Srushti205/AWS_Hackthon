@@ -23,3 +23,17 @@ Full-stack starter project using **React**, **Node.js (Express)**, and **Tailwin
 - `npm run dev:client` — Run only the React + Vite dev server
 - `npm run build` — Build the React frontend for production
 - `npm start` — Start the Node.js server in production mode
+
+## Browserless Managed Browsers
+
+One Playwright workflow can run against Browserless managed browsers. It reads the
+API token from the `BROWSERLESS_TOKEN` environment variable and connects over CDP.
+
+1. Copy `server/.env.example` to `server/.env` and set `BROWSERLESS_TOKEN` to your
+   token from the [Browserless dashboard](https://browserless.io/account/).
+2. Run the example (it opens `https://example.com/` and prints the page title):
+   ```bash
+   npm --prefix server run browserless:example
+   ```
+
+The example lives in `server/src/browserless-example.js` and uses `wss://production-sfo.browserless.io`.

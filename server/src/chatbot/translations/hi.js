@@ -1,0 +1,56 @@
+export default {
+  ui: {
+    botName: "द विंटर गार्जियन",
+    subtitle: "आपका शीतकालीन आपूर्ति इंटेलिजेंस सहायक।",
+    placeholder: "स्टॉक, कमी, रूट या What-if परिदृश्य के बारे में पूछें...",
+    send: "भेजें",
+    clear: "साफ़ करें",
+    close: "बंद करें",
+    thinking: "संचय के लाइव डेटा का विश्लेषण हो रहा है...",
+    languageLabel: "भाषा",
+    errorPrefix: "अभी उत्तर देने में समस्या आई:",
+    welcome:
+      "नमस्ते! मैं **द विंटर गार्जियन** हूँ — संचय का सप्लाई इंटेलिजेंस सहायक। मैं लाइव demand, allocation, fleet capacity, shortage और शीतकालीन सिमुलेशन डेटा देखकर आपके प्रश्नों के उत्तर दे सकता हूँ और What-if जांच चला सकता हूँ।",
+    initialSuggestions: [
+      "सबसे अधिक जोखिम वाले केंद्र कौन से हैं?",
+      "स्टॉक बिना आवंटित (unallocated) क्यों है?",
+      "वर्तमान डिस्पैच योजना समझाएं।",
+      "सबसे बड़ी आपूर्ति बाधाएं क्या हैं?",
+      "कमी (shortages) कैसे कम की जा सकती है?",
+      "शीतकालीन सिमुलेशन समझाएं।",
+    ],
+  },
+  labels: {
+    whatHappened: "क्या हुआ",
+    whyItHappened: "ऐसा क्यों हुआ",
+    constraintCause: "मुख्य डेटा और बाधाएं",
+    recommendation: "सुधार के उपाय",
+    baseline: "बेसलाइन",
+    hypothetical: "What-If",
+    delta: "अंतर",
+    metric: "मीट्रिक",
+    delivered: "वितरित (Delivered)",
+    undelivered: "अवितरित (Undelivered)",
+    target: "लक्ष्य (Target)",
+    deliveryRate: "वितरण दर",
+    centresShort: "कमी वाले केंद्र",
+    shortageDays: "Shortage Days",
+    scoreTotal: "पॉलिसी स्कोर",
+    transportCost: "परिवहन लागत",
+    trips: "वाहन ट्रिप",
+  },
+  fallback: {
+    clarifyTitle: "कृपया स्पष्ट करें कि आप किस विषय के बारे में पूछ रहे हैं?",
+    clarifyBody: "आपका प्रश्न एक से अधिक विषयों से जुड़ा है। क्या आपका आशय इनमें से किसी एक से है?",
+    offTopic:
+      "मैं संचय के शीतकालीन आपूर्ति नियोजन (demand estimation, allocation, fleet capacity, storage, shortages और simulation) का विशेषज्ञ हूँ। कृपया आपूर्ति योजना से जुड़ा प्रश्न पूछें।",
+    unknown:
+      "मैं ठीक से समझ नहीं पाया कि आप क्या पूछ रहे हैं। क्या आप demand, allocation, परिवहन, storage, shortages या शीतकालीन सिमुलेशन के बारे में पूछ रहे हैं?",
+    suggestions: [
+      "सबसे अधिक जोखिम वाले केंद्र कौन से हैं?",
+      "स्टॉक बिना आवंटित क्यों है?",
+      "अगर हम 5 ट्रक बढ़ा दें तो क्या होगा?",
+      "मांग (demand) की गणना कैसे होती है?",
+    ],
+  },
+};

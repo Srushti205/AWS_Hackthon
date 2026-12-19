@@ -1,0 +1,56 @@
+export default {
+  ui: {
+    botName: "The Winter Guardian",
+    subtitle: "Your winter supply intelligence assistant.",
+    placeholder: "Ask about stock, shortages, routes, or what-if scenarios...",
+    send: "Send",
+    clear: "Clear",
+    close: "Close",
+    thinking: "Analyzing live Sanchay data...",
+    languageLabel: "Language",
+    errorPrefix: "Unable to answer right now:",
+    welcome:
+      "Hello! I am **The Winter Guardian**, Sanchay's Supply Intelligence Assistant. I inspect live demand, allocation, fleet capacity, shortages, and winter simulation data to answer your questions or run hypothetical what-if checks.",
+    initialSuggestions: [
+      "Which centres are most vulnerable?",
+      "Why is stock unallocated?",
+      "Explain the current dispatch plan.",
+      "What are the biggest supply constraints?",
+      "How can we reduce shortages?",
+      "Explain the winter simulation.",
+    ],
+  },
+  labels: {
+    whatHappened: "What happened",
+    whyItHappened: "Why it happened",
+    constraintCause: "Data & constraints involved",
+    recommendation: "How to improve",
+    baseline: "Baseline",
+    hypothetical: "What-If",
+    delta: "Change",
+    metric: "Metric",
+    delivered: "Delivered",
+    undelivered: "Undelivered",
+    target: "Target",
+    deliveryRate: "Delivery Rate",
+    centresShort: "Centres Short",
+    shortageDays: "Shortage Days",
+    scoreTotal: "Policy Score",
+    transportCost: "Transport Cost",
+    trips: "Fleet Trips",
+  },
+  fallback: {
+    clarifyTitle: "Could you clarify which topic you mean?",
+    clarifyBody: "Your question matches more than one area. Did you mean one of these?",
+    offTopic:
+      "I specialize in Sanchay's winter supply planning—covering demand estimation, stock allocation, dispatch & fleet capacity, storage limits, shortages, and winter simulations. Please ask a supply-planning question.",
+    unknown:
+      "I couldn't identify exactly what you're asking. Are you asking about demand, allocation, transportation, storage, shortages, or winter simulation?",
+    suggestions: [
+      "Which centres are most vulnerable?",
+      "Why is stock unallocated?",
+      "What if we increase trucks by 5?",
+      "How is demand calculated?",
+    ],
+  },
+};
