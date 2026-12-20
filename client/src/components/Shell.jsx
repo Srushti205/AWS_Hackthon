@@ -146,7 +146,7 @@ export function Shell({
   );
 
   return (
-    <div className="min-h-screen flex bg-[#F4F1E9] text-[#0C2230]">
+    <div className="min-h-screen flex bg-[#EFF5F1] text-[#0C2230]">
       {/* Desktop sidebar */}
       <aside className={`hidden lg:block shrink-0 border-r border-[#164237] transition-all duration-150 print:hidden ${collapsed ? "w-16" : "w-60"}`}>
         <div className="sticky top-0 h-screen">{sidebarContent(collapsed)}</div>

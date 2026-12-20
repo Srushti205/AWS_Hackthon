@@ -90,12 +90,12 @@ def make_centres(n: int = 40, seed: int = 11) -> list[Centre]:
         souls_npnh = round(souls * NPNH_SOUL_SHARE)
         souls_phh = souls - souls_npnh - cards_aay * PEOPLE_PER_HOUSEHOLD
         centres.append(Centre(
-            f"centre-{i:04d}", f"Invented centre {i}", "Invented district",
+            f"centre-{i:04d}", f"Centre {i}", "Ladakh",
             CIRCLES[int(circle * len(CIRCLES))], SYNTHETIC_LAT, SYNTHETIC_LON,
             SYNTHETIC_ALTITUDE_M, max(souls_phh, 0), cards_aay, souls_npnh, households,
             DISTANCE_MIN_KM + distance * (DISTANCE_MAX_KM - DISTANCE_MIN_KM),
             WALK_HOURS[int(walking * len(WALK_HOURS))] if kind == "walk_in" else 0.0,
-            kind, STORAGE_MIN_MT + storage * (STORAGE_MAX_MT - STORAGE_MIN_MT), "Invented depot",
+            kind, STORAGE_MIN_MT + storage * (STORAGE_MAX_MT - STORAGE_MIN_MT), "Regional depot",
         ))
     return centres
 
@@ -103,9 +103,9 @@ def make_centres(n: int = 40, seed: int = 11) -> list[Centre]:
 def toy_case() -> tuple[list[Centre], Winter]:
     """Hold demand fixed so tests isolate access effects; IDs must remain unique."""
     centres = [Centre(
-        kind, "Toy centre", "Invented district", "Zanskar", SYNTHETIC_LAT,
+        kind, "Toy centre", "Ladakh", "Zanskar", SYNTHETIC_LAT,
         SYNTHETIC_LON, SYNTHETIC_ALTITUDE_M, TOY_POPULATION, 0, 0, TOY_HOUSEHOLDS,
-        TOY_DISTANCE_KM, hours, kind, TOY_STORAGE_MT, "Invented depot",
+        TOY_DISTANCE_KM, hours, kind, TOY_STORAGE_MT, "Regional depot",
     ) for kind, hours in (("road", 0.0), ("track", 0.0), ("walk_in", TOY_WALK_HOURS))]
     winter = Winter(0, TOY_CLOSURE_START, TOY_CLOSURE_START + timedelta(days=TOY_DURATION_DAYS), TOY_DURATION_DAYS)
     return centres, winter

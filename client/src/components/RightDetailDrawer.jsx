@@ -10,26 +10,32 @@ export function RightDetailDrawer({ open, title, subtitle, badge, onClose, child
         onClick={onClose}
         aria-hidden="true"
       />
-      <aside className="w-full max-w-[440px] h-full bg-white border-l border-[#0C2230]/15 shadow-2xl flex flex-col">
-        <div className="px-5 py-4 bg-[#0C2230] text-white flex items-start justify-between gap-3">
+      <aside className="w-full max-w-[440px] h-full bg-white border-l border-[#648A75]/30 shadow-2xl flex flex-col">
+        <div className="px-5 py-4 bg-[#E9F3EE] text-[#0C2230] border-b border-[#648A75]/25 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="font-[Manrope] text-base font-bold truncate">{title}</h2>
+              <h2 className="font-[Manrope] text-base font-bold truncate text-[#0C2230]">
+                {String(title || "").replace(/^Invented\s+/i, "")}
+              </h2>
               {badge}
             </div>
-            {subtitle ? <p className="mt-0.5 text-xs text-[#B89560]">{subtitle}</p> : null}
+            {subtitle ? (
+              <p className="mt-0.5 text-xs font-medium text-[#1E5649]">
+                {String(subtitle).replace(/\bInvented\s+/gi, "")}
+              </p>
+            ) : null}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close drawer"
-            className="p-1.5 rounded-[6px] bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+            className="p-1.5 rounded-[6px] bg-white/80 hover:bg-white border border-[#648A75]/30 text-[#0C2230] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 space-y-5 bg-[#F4F1E9]/45">
+        <div className="flex-1 overflow-y-auto p-5 space-y-5 bg-[#F2F7F4]">
           {children}
         </div>
       </aside>
