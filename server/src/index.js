@@ -131,6 +131,78 @@ app.post("/api/dispatch/confirm", asyncRoute(async (req, res) => {
   res.json(data);
 }));
 
+app.get("/api/dispatch/export", asyncRoute(async (req, res) => {
+  const scenarioId = req.query.scenario_id !== undefined ? Number(req.query.scenario_id) : undefined;
+  const { csv } = await engineClient.call("export_consignments_csv", scenarioId !== undefined ? { scenario_id: scenarioId } : {});
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader("Content-Disposition", 'attachment; filename="sanchay-dispatch-consignments.csv"');
+  res.send(csv);
+}));
+
+// Screen 5: Village Allocation
+app.get("/api/village-allocation", asyncRoute(async (req, res) => {
+  const scenarioId = req.query.scenario_id !== undefined ? Number(req.query.scenario_id) : undefined;
+  const data = await engineClient.call("get_village_allocation", scenarioId !== undefined ? { scenario_id: scenarioId } : {});
+  res.json(data);
+}));
+
+// Screen 8: Storage Analysis
+app.get("/api/storage-analysis", asyncRoute(async (_req, res) => {
+  const data = await engineClient.call("get_storage_analysis");
+  res.json(data);
+}));
+
+// Screen 7: Mid-season Replanning
+app.get("/api/replanning", asyncRoute(async (req, res) => {
+  const payload = {
+    ...(req.query.scenario_id !== undefined ? { scenario_id: Number(req.query.scenario_id) } : {}),
+    ...(req.query.as_of_week !== undefined ? { as_of_week: Number(req.query.as_of_week) } : {}),
+    ...(req.query.revised_closure_date ? { revised_closure_date: String(req.query.revised_closure_date) } : {}),
+    ...(req.query.revised_duration_days !== undefined ? { revised_duration_days: Number(req.query.revised_duration_days) } : {}),
+  };
+  const data = await engineClient.call("get_replan_preview", payload);
+  res.json(data);
+}));
+
+app.post("/api/replanning/run", asyncRoute(async (req, res) => {
+  const data = await engineClient.call("run_midseason_replan", req.body || {});
+  res.json(data);
+}));
+
+// Screen 9: Historical Validation
+app.get("/api/historical-validation", asyncRoute(async (_req, res) => {
+  const data = await engineClient.call("get_historical_validation");
+  res.json(data);
+}));
+
+// Screen 10: Data & Assumptions
+app.get("/api/data-assumptions", asyncRoute(async (_req, res) => {
+  const data = await engineClient.call("get_data_assumptions");
+  res.json(data);
+}));
+
+// Screen 11: Reports
+app.get("/api/reports/summary", asyncRoute(async (req, res) => {
+  const payload = {
+    report_type: String(req.query.report_type || "winter-readiness"),
+    ...(req.query.scenario_id !== undefined ? { scenario_id: Number(req.query.scenario_id) } : {}),
+  };
+  const data = await engineClient.call("get_report_data", payload);
+  res.json(data);
+}));
+
+app.get("/api/reports/export/:reportType", asyncRoute(async (req, res) => {
+  const reportType = req.params.reportType;
+  const payload = {
+    report_type: reportType,
+    ...(req.query.scenario_id !== undefined ? { scenario_id: Number(req.query.scenario_id) } : {}),
+  };
+  const { csv } = await engineClient.call("export_report_csv", payload);
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader("Content-Disposition", `attachment; filename="sanchay-${reportType}.csv"`);
+  res.send(csv);
+}));
+
 // Screen 6: Final Action Plan
 app.get("/api/final-plan", asyncRoute(async (req, res) => {
   const scenarioId = req.query.scenario_id !== undefined ? Number(req.query.scenario_id) : undefined;

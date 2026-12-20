@@ -5,25 +5,21 @@
 @theme {
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-display: "Manrope", system-ui, -apple-system, sans-serif;
-  --color-bg: #F4F7F6;
-  --color-surface: #FFFFFF;
-  --color-primary: #1B433B;
-  --color-secondary: #3E6F64;
-  --color-accent: #9BBDB3;
-  --color-warning: #C18B52;
-  --color-ink: #1F302C;
-  --color-muted: #5B6D68;
-  --color-border: #DCE5E2;
-  --color-success: #287A58;
-  --color-danger: #B54747;
-  --color-info: #2E6659;
+  --color-navy: #0C2230;
+  --color-teal: #173C48;
+  --color-ivory: #F4F1E9;
+  --color-gold: #B89560;
+  --color-success: #648A75;
+  --color-warning: #C49A5A;
+  --color-terracotta: #B76D59;
+  --color-white: #FFFFFF;
 }
 
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #F4F7F6;
-    color: #1F302C;
+    background-color: #F4F1E9;
+    color: #0C2230;
   }
 
   h1, h2, h3, h4 {

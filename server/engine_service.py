@@ -28,7 +28,9 @@ import importlib
 from engine import Centre, Outcome, Plan, Winter, breakdown, score, simulate
 eng_demand = importlib.import_module("engine.demand")
 eng_fixtures = importlib.import_module("engine.fixtures")
+eng_load = importlib.import_module("engine.load")
 eng_plan = importlib.import_module("engine.plan")
+eng_schedule = importlib.import_module("engine.schedule")
 eng_simulate = importlib.import_module("engine.simulate")
 from engine.types import COMMODITIES, CRITICALITY, PEOPLE_PER_AAY_CARD
 import optimization_service as opt_svc
@@ -241,9 +243,11 @@ def _trace_simulation(
         (c.centre_id, k): demand[(c.centre_id, k)] * eng_demand.PLANNING_MONTHS * plan.safety_multiplier
         for c in sorted_centres for k in COMMODITIES
     }
+    raw_target_by_pair = dict(remaining)
+    remaining, storage_limited_total = eng_simulate._clamp_to_storage(remaining, sorted_centres, plan.commodity_order)
     target_by_pair = dict(remaining)
     total_target = sum(remaining.values())
-    capacity = total_target / eng_simulate.DEFAULT_CAPACITY_DIVISOR if week_capacity_mt is None else week_capacity_mt
+    capacity = eng_simulate._week_capacity(week_capacity_mt, total_target)
 
     on_hand = dict.fromkeys(remaining, 0.0)
     occupied = on_hand.copy()
@@ -272,7 +276,7 @@ def _trace_simulation(
 
         fraction = plan.weekly_fractions[week]
         raw_budget = fraction * total_target
-        effective_budget = min(raw_budget, capacity)
+        effective_budget = min(raw_budget, capacity) if math.isfinite(capacity) else raw_budget
 
         if week >= closure_week:
             weekly_timeline.append({
@@ -337,6 +341,7 @@ def _trace_simulation(
     shortage_by_circle: dict[str, float] = {}
     for c in sorted_centres:
         cid = c.centre_id
+        raw_target_mt = sum(raw_target_by_pair[(cid, k)] for k in COMMODITIES)
         target_mt = sum(target_by_pair[(cid, k)] for k in COMMODITIES)
         delivered_mt = sum(delivered_by_pair[(cid, k)] for k in COMMODITIES)
         stranded_mt = sum(stranded_by_pair[(cid, k)] for k in COMMODITIES)
@@ -361,7 +366,7 @@ def _trace_simulation(
 
         if s_days > 0 and (w > 1.0 or s_days >= 20):
             status = "critical"
-        elif s_days > 0 or stranded_mt > eng_plan.ZERO_THRESHOLD or target_mt > c.storage_capacity_mt + eng_plan.ZERO_THRESHOLD:
+        elif s_days > 0 or stranded_mt > eng_plan.ZERO_THRESHOLD or raw_target_mt > c.storage_capacity_mt + eng_plan.ZERO_THRESHOLD:
             status = "warning"
         else:
             status = "ok"
@@ -382,7 +387,10 @@ def _trace_simulation(
             "access_class": c.access_class,
             "access_weight": round(w, 2),
             "population": c.population,
+            "households": c.households,
             "storage_capacity_mt": round(c.storage_capacity_mt, 2),
+            "storage_gap_mt": round(max(0.0, raw_target_mt - c.storage_capacity_mt), 2),
+            "raw_target_mt": round(raw_target_mt, 2),
             "planned_target_mt": round(target_mt, 2),
             "delivered_mt": round(delivered_mt, 2),
             "undelivered_mt": round(stranded_mt + unsent_mt, 2),
@@ -395,7 +403,16 @@ def _trace_simulation(
             "score_impact": round(score_impact, 2),
             "travel_weeks": travel_weeks,
             "last_safe_dispatch_week": last_safe,
-            "storage_constrained": target_mt > c.storage_capacity_mt + eng_plan.ZERO_THRESHOLD,
+            "storage_constrained": raw_target_mt > c.storage_capacity_mt + eng_plan.ZERO_THRESHOLD,
+            "commodities": {
+                k: {
+                    "target_mt": round(target_by_pair[(cid, k)], 2),
+                    "delivered_mt": round(delivered_by_pair[(cid, k)], 2),
+                    "shortage_days": round(outcome.shortage_days.get((cid, k), 0.0), 2),
+                    "max_shortage_mt": round(outcome.max_shortage_mt.get((cid, k), 0.0), 2),
+                }
+                for k in COMMODITIES
+            },
             "status": status,
         })
 
@@ -494,6 +511,8 @@ def _trace_simulation(
         })
 
     delivery_rate = (outcome.delivered_mt / outcome.total_target_mt * 100.0) if outcome.total_target_mt > 0 else 0.0
+    total_storage_mt = sum(c.storage_capacity_mt for c in sorted_centres)
+    total_storage_gap_mt = sum(r["storage_gap_mt"] for r in centre_rows)
 
     return {
         "kpis": {
@@ -504,6 +523,9 @@ def _trace_simulation(
             "centres_short": len(outcome.centres_short()),
             "total_centres": len(sorted_centres),
             "total_shortage_days": round(outcome.total_shortage_days(), 2),
+            "total_storage_mt": round(total_storage_mt, 2),
+            "total_storage_gap_mt": round(total_storage_gap_mt, 2),
+            "storage_constrained_count": len(storage_limited),
             "score_total": round(total_score, 2),
             "transport_cost": round(outcome.transport_cost, 2),
             "weeks_isolated": weeks_isolated,
@@ -525,12 +547,31 @@ def _trace_simulation(
 
 class EngineState:
     def __init__(self) -> None:
-        self.centres: list[Centre] = eng_fixtures.make_centres(40, seed=11)
-        self.centres_is_demo: bool = True
+        try:
+            self.centres = eng_load.load_centres()
+            self.centres_is_demo = False
+        except Exception:
+            self.centres = eng_fixtures.make_centres(40, seed=11)
+            self.centres_is_demo = True
+
         self.assumptions: dict[str, Any] = _default_assumptions()
-        self.winters: list[Winter] = eng_fixtures.make_winters(20, seed=7)
-        self.winters_is_demo: bool = True
-        self.active_winter_id: int = self.winters[0].scenario_id
+
+        try:
+            all_w = eng_load.load_winters()
+            # Sort by duration and pick 24 evenly spaced representative winters for UI dropdowns
+            sorted_w = sorted(all_w, key=lambda w: (w.duration_days, w.closure_start))
+            step = max(1, len(sorted_w) // 24)
+            self.winters = sorted_w[::step][:24]
+            self.all_winters_count = len(all_w)
+            self.winters_is_demo = False
+            # Default to median duration winter
+            self.active_winter_id = self.winters[len(self.winters) // 2].scenario_id
+        except Exception:
+            self.winters = eng_fixtures.make_winters(20, seed=7)
+            self.all_winters_count = len(self.winters)
+            self.winters_is_demo = True
+            self.active_winter_id = self.winters[0].scenario_id
+
         self.active_plan: Plan = eng_plan.even_spread_plan(self.assumptions["safety_multiplier"])
         self.active_plan_name: str = "Even spread (16 weeks)"
         self.active_week_capacity_mt: float | None = None
@@ -539,6 +580,7 @@ class EngineState:
         }
         self.latest_optimization: dict[str, Any] | None = None
         self.confirmed_dispatch: dict[str, Any] | None = None
+        self.latest_replan: dict[str, Any] | None = None
         self.last_run_at: str = _iso_now()
         self.latest_result: dict[str, Any] | None = None
         self.run_dashboard()
@@ -910,7 +952,23 @@ def handle_request(req: dict[str, Any]) -> dict[str, Any]:
     if action == "optimize_inventory":
         demand = _compute_monthly_demand(STATE.centres, STATE.assumptions)
         weights = eng_plan.build_access_weights(STATE.centres)
-        result = opt_svc.run_inventory_optimization(STATE.centres, demand, weights, payload)
+        opt_payload = dict(payload)
+        if payload.get("include_active_plan", True):
+            n_winters = max(1, min(60, int(payload.get("n_winters", 20))))
+            winter_seed = int(payload.get("winter_seed", 7))
+            winters = eng_fixtures.make_winters(n_winters, seed=winter_seed)
+            opt_payload["active_plan_eval"] = opt_svc.evaluate_plan_monte_carlo(
+                f"Submitted: {STATE.active_plan_name}",
+                STATE.active_plan,
+                winters,
+                STATE.centres,
+                demand,
+                weights,
+                "active",
+                "active",
+                include_details=False,
+            )
+        result = opt_svc.run_inventory_optimization(STATE.centres, demand, weights, opt_payload)
         STATE.latest_optimization = result
         return {
             "is_demo": STATE.centres_is_demo or STATE.winters_is_demo,
@@ -1027,6 +1085,156 @@ def handle_request(req: dict[str, Any]) -> dict[str, Any]:
             confirmed_at=STATE.confirmed_dispatch.get("confirmed_at") if STATE.confirmed_dispatch else None,
         )
         return {"csv": opt_svc.export_final_plan_csv(final_data, kind)}
+
+    if action == "get_village_allocation":
+        sid = payload.get("scenario_id")
+        winter = STATE.get_winter(int(sid) if sid is not None else None)
+        demand = _compute_monthly_demand(STATE.centres, STATE.assumptions)
+        weights = eng_plan.build_access_weights(STATE.centres)
+        return opt_svc.build_village_allocations(
+            STATE.active_plan,
+            STATE.active_plan_name,
+            winter,
+            STATE.centres,
+            demand,
+            weights,
+            STATE.active_week_capacity_mt,
+            STATE.fleet_spec,
+        )
+
+    if action == "get_storage_analysis":
+        demand = _compute_monthly_demand(STATE.centres, STATE.assumptions)
+        return opt_svc.build_storage_analysis(STATE.active_plan, STATE.centres, demand)
+
+    if action == "export_consignments_csv":
+        sid = payload.get("scenario_id")
+        winter = STATE.get_winter(int(sid) if sid is not None else None)
+        demand = _compute_monthly_demand(STATE.centres, STATE.assumptions)
+        weights = eng_plan.build_access_weights(STATE.centres)
+        dispatch_data = opt_svc.build_dispatch_plan(
+            STATE.active_plan,
+            STATE.active_plan_name,
+            winter,
+            STATE.centres,
+            demand,
+            weights,
+            STATE.active_week_capacity_mt,
+            STATE.fleet_spec,
+        )
+        return {"csv": opt_svc.export_consignments_csv(dispatch_data)}
+
+    if action == "get_replan_preview":
+        sid = payload.get("scenario_id")
+        winter = STATE.get_winter(int(sid) if sid is not None else None)
+        demand = _compute_monthly_demand(STATE.centres, STATE.assumptions)
+        weights = eng_plan.build_access_weights(STATE.centres)
+        return opt_svc.build_replan_preview(
+            STATE.active_plan,
+            STATE.active_plan_name,
+            winter,
+            STATE.centres,
+            demand,
+            weights,
+            as_of_week=int(payload.get("as_of_week", 8)),
+            revised_closure_date=payload.get("revised_closure_date"),
+            revised_duration_days=payload.get("revised_duration_days"),
+        )
+
+    if action == "run_midseason_replan":
+        sid = payload.get("scenario_id")
+        winter = STATE.get_winter(int(sid) if sid is not None else None)
+        demand = _compute_monthly_demand(STATE.centres, STATE.assumptions)
+        weights = eng_plan.build_access_weights(STATE.centres)
+        res = opt_svc.run_midseason_replan(
+            STATE.active_plan,
+            STATE.active_plan_name,
+            winter,
+            STATE.centres,
+            demand,
+            weights,
+            as_of_week=int(payload.get("as_of_week", 8)),
+            revised_closure_date=payload.get("revised_closure_date"),
+            revised_duration_days=payload.get("revised_duration_days"),
+            objective=str(payload.get("objective", "cvar")),
+            inventory_overrides=payload.get("inventory_overrides"),
+            csv_text=payload.get("csv_text"),
+        )
+        STATE.latest_replan = res
+        return res
+
+    if action == "get_historical_validation":
+        demand = _compute_monthly_demand(STATE.centres, STATE.assumptions)
+        weights = eng_plan.build_access_weights(STATE.centres)
+        return opt_svc.build_historical_validation(
+            STATE.centres,
+            demand,
+            weights,
+            STATE.active_plan,
+            STATE.active_plan_name,
+        )
+
+    if action == "get_data_assumptions":
+        base = STATE.get_demand_payload()
+        meta = opt_svc.build_data_assumptions_metadata()
+        base.update(meta)
+        return base
+
+    if action in ("get_report_data", "export_report_csv"):
+        report_type = str(payload.get("report_type") or "winter-readiness")
+        sid = payload.get("scenario_id")
+        winter = STATE.get_winter(int(sid) if sid is not None else None)
+        demand = _compute_monthly_demand(STATE.centres, STATE.assumptions)
+        weights = eng_plan.build_access_weights(STATE.centres)
+
+        if report_type == "winter-readiness":
+            report_payload = STATE.run_dashboard(winter.scenario_id)
+        elif report_type == "plan-comparison":
+            report_payload = STATE.latest_optimization or opt_svc.run_inventory_optimization(
+                STATE.centres,
+                demand,
+                weights,
+                {
+                    "n_winters": 10,
+                    "winter_seed": 7,
+                    "search_mode": "grid",
+                    "patterns": ["even_16_weeks", "front_loaded"],
+                    "safety_values": [1.5],
+                    "priority_values": [0.0, 0.5],
+                    "order_mode": "default",
+                },
+            )
+        elif report_type == "village-allocation":
+            report_payload = opt_svc.build_village_allocations(
+                STATE.active_plan, STATE.active_plan_name, winter, STATE.centres, demand, weights,
+                STATE.active_week_capacity_mt, STATE.fleet_spec,
+            )
+        elif report_type == "dispatch-schedule":
+            report_payload = opt_svc.build_dispatch_plan(
+                STATE.active_plan, STATE.active_plan_name, winter, STATE.centres, demand, weights,
+                STATE.active_week_capacity_mt, STATE.fleet_spec,
+            )
+        elif report_type == "storage-analysis":
+            report_payload = opt_svc.build_storage_analysis(STATE.active_plan, STATE.centres, demand)
+        elif report_type == "historical-validation":
+            report_payload = opt_svc.build_historical_validation(
+                STATE.centres, demand, weights, STATE.active_plan, STATE.active_plan_name,
+            )
+        elif report_type == "replanning":
+            report_payload = STATE.latest_replan or opt_svc.build_replan_preview(
+                STATE.active_plan, STATE.active_plan_name, winter, STATE.centres, demand, weights,
+            )
+        else:
+            raise ValueError(f"Unsupported report type: {report_type}")
+
+        if action == "export_report_csv":
+            return {"csv": opt_svc.export_report_csv(report_type, report_payload)}
+        return {
+            "report_type": report_type,
+            "generated_at": _iso_now(),
+            "season_id": winter.scenario_id,
+            "plan_name": STATE.active_plan_name,
+            "data": report_payload,
+        }
 
     if action == "what_if_simulate":
         sid = payload.get("scenario_id")

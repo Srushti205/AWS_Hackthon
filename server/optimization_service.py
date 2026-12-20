@@ -9,17 +9,24 @@ from __future__ import annotations
 import csv
 import importlib
 import io
+import json
 import math
 import random
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any
 
 from engine import Centre, Plan, Winter, breakdown, score, simulate
-from engine.types import COMMODITIES
+from engine.types import COMMODITIES, DEFAULT_LOAD_ORDER
 
+eng_cost = importlib.import_module("engine.cost")
 eng_demand = importlib.import_module("engine.demand")
 eng_fixtures = importlib.import_module("engine.fixtures")
+eng_optimise = importlib.import_module("engine.optimise")
 eng_plan = importlib.import_module("engine.plan")
+eng_replan = importlib.import_module("engine.replan")
+eng_risk = importlib.import_module("engine.risk")
+eng_schedule = importlib.import_module("engine.schedule")
 eng_simulate = importlib.import_module("engine.simulate")
 
 
@@ -145,6 +152,10 @@ def evaluate_plan_monte_carlo(
     commodity_short_freq: dict[str, float] = {k: 0.0 for k in COMMODITIES}
     access_short_days: dict[str, float] = {"road": 0.0, "track": 0.0, "walk_in": 0.0}
 
+    food_short_winters = 0
+    med_short_winters = 0
+    any_short_winters = 0
+
     by_id = {c.centre_id: c for c in centres}
 
     for idx, winter in enumerate(winters):
@@ -155,6 +166,21 @@ def evaluate_plan_monte_carlo(
         s_days = outcome.total_shortage_days()
         c_short = outcome.centres_short()
         del_pct = (outcome.delivered_mt / outcome.total_target_mt * 100.0) if outcome.total_target_mt > 0 else 0.0
+
+        has_food_short = any(
+            days > 0 and comm in ("rice", "atta")
+            for (_, comm), days in outcome.shortage_days.items()
+        )
+        has_med_short = any(
+            days > 0 and comm == "medicine"
+            for (_, comm), days in outcome.shortage_days.items()
+        )
+        if has_food_short:
+            food_short_winters += 1
+        if has_med_short:
+            med_short_winters += 1
+        if len(c_short) > 0:
+            any_short_winters += 1
 
         scores.append(sc)
         shortage_days_list.append(s_days)
@@ -197,8 +223,14 @@ def evaluate_plan_monte_carlo(
             })
 
     sorted_scores = sorted(scores)
+    tail_k = max(1, math.ceil(0.10 * len(sorted_scores))) if sorted_scores else 1
+    cvar_10 = sum(sorted_scores[-tail_k:]) / tail_k if sorted_scores else 0.0
     worst_idx = max(range(len(scores)), key=lambda i: scores[i]) if scores else 0
     worst_winter = winters[worst_idx] if winters else None
+
+    no_food_shortage = food_short_winters == 0
+    no_medicine_shortage = med_short_winters == 0
+    no_shortage_at_all = any_short_winters == 0
 
     summary = {
         "name": name,
@@ -215,7 +247,19 @@ def evaluate_plan_monte_carlo(
         "mean_score": round(w_mean_score, 2),
         "median_score": round(_percentile(sorted_scores, 0.5), 2),
         "p90_score": round(_percentile(sorted_scores, 0.9), 2),
+        "cvar_10_score": round(cvar_10, 2),
+        "cvar_tail_count": tail_k,
         "worst_case_score": round(max(scores) if scores else 0.0, 2),
+        "policy_compliance": {
+            "no_food_shortage": no_food_shortage,
+            "no_medicine_shortage": no_medicine_shortage,
+            "no_shortage_at_all": no_shortage_at_all,
+            "fully_compliant": no_food_shortage and no_medicine_shortage and no_shortage_at_all,
+            "food_short_winters": food_short_winters,
+            "medicine_short_winters": med_short_winters,
+            "any_short_winters": any_short_winters,
+            "total_winters": len(winters),
+        },
         "worst_winter": {
             "scenario_id": worst_winter.scenario_id,
             "closure_start": worst_winter.closure_start.isoformat(),
@@ -403,6 +447,56 @@ def run_inventory_optimization(
     else:
         rule_reason = f"Selected for lowest weighted mean score ({winner_full['mean_score']:,.0f} cost units) across {n_winters} winters."
 
+    # Build top 3 distinct plans (include active_plan if provided, plus top distinct candidates)
+    three_plans: list[dict[str, Any]] = []
+    seen_sigs: set[tuple[Any, ...]] = set()
+
+    def _plan_sig(p_dict: dict[str, Any]) -> tuple[Any, ...]:
+        return (
+            round(float(p_dict["safety_multiplier"]), 2),
+            round(float(p_dict["access_priority"]), 2),
+            tuple(p_dict["commodity_order"]),
+            tuple(round(float(x), 3) for x in p_dict["weekly_fractions"]),
+        )
+
+    active_eval = config.get("active_plan_eval")
+    if active_eval is not None:
+        three_plans.append(active_eval)
+        seen_sigs.add(_plan_sig(active_eval["plan"]))
+
+    for cand in evaluated:
+        if len(three_plans) >= 3:
+            break
+        sig = _plan_sig(cand["plan"])
+        if sig not in seen_sigs:
+            three_plans.append(cand)
+            seen_sigs.add(sig)
+
+    for base_cand in (flat_base, even_base):
+        if len(three_plans) >= 3:
+            break
+        sig = _plan_sig(base_cand["plan"])
+        if sig not in seen_sigs:
+            three_plans.append(base_cand)
+            seen_sigs.add(sig)
+
+    # Sensitivity analysis across the 3 plans
+    mean_vals = [p["mean_score"] for p in three_plans]
+    cvar_vals = [p["cvar_10_score"] for p in three_plans]
+    min_mean, max_mean = min(mean_vals), max(mean_vals)
+    spread_pct = ((max_mean - min_mean) / min_mean * 100.0) if min_mean > 0 else 0.0
+    varying_settings = []
+    if len({round(p["plan"]["safety_multiplier"], 2) for p in three_plans}) > 1:
+        varying_settings.append("safety_multiplier")
+    if len({round(p["plan"]["access_priority"], 2) for p in three_plans}) > 1:
+        varying_settings.append("access_priority")
+    if len({tuple(p["plan"]["commodity_order"]) for p in three_plans}) > 1:
+        varying_settings.append("commodity_order")
+    if len({tuple(round(x, 3) for x in p["plan"]["weekly_fractions"]) for p in three_plans}) > 1:
+        varying_settings.append("weekly_fractions")
+
+    any_fully_compliant = any(p["policy_compliance"]["fully_compliant"] for p in evaluated)
+
     return {
         "config": {
             "n_winters": n_winters,
@@ -421,6 +515,21 @@ def run_inventory_optimization(
             "max_duration": max(w.duration_days for w in winters),
         },
         "winner": winner_full,
+        "three_plans": three_plans,
+        "policy_summary": {
+            "any_fully_compliant": any_fully_compliant,
+            "compliant_count": sum(1 for p in evaluated if p["policy_compliance"]["fully_compliant"]),
+            "total_evaluated": len(evaluated),
+        },
+        "sensitivity": {
+            "spread_pct": round(spread_pct, 2),
+            "within_one_pct": spread_pct <= 1.0,
+            "varying_settings": varying_settings,
+            "min_mean_score": round(min_mean, 2),
+            "max_mean_score": round(max_mean, 2),
+            "min_cvar_10": round(min(cvar_vals), 2),
+            "max_cvar_10": round(max(cvar_vals), 2),
+        },
         "why_it_won": (
             f"{rule_reason} Reduces expected score by {mean_gain_vs_flat:,.0f} cost units vs Flat 8-week baseline "
             f"and {mean_gain_vs_even:,.0f} cost units vs Even 16-week baseline."
@@ -458,12 +567,17 @@ def build_dispatch_plan(
         (c.centre_id, k): demand[(c.centre_id, k)] * eng_demand.PLANNING_MONTHS * plan.safety_multiplier
         for c in sorted_centres for k in COMMODITIES
     }
+    raw_target_by_centre = {
+        c.centre_id: sum(remaining[(c.centre_id, k)] for k in COMMODITIES)
+        for c in sorted_centres
+    }
+    remaining, _storage_limited = eng_simulate._clamp_to_storage(remaining, sorted_centres, plan.commodity_order)
     target_by_centre = {
         c.centre_id: sum(remaining[(c.centre_id, k)] for k in COMMODITIES)
         for c in sorted_centres
     }
     total_target = sum(remaining.values())
-    capacity = total_target / eng_simulate.DEFAULT_CAPACITY_DIVISOR if week_capacity_mt is None else week_capacity_mt
+    capacity = eng_simulate._week_capacity(week_capacity_mt, total_target)
 
     on_hand = dict.fromkeys(remaining, 0.0)
     occupied = on_hand.copy()
@@ -477,6 +591,15 @@ def build_dispatch_plan(
     centre_delivered_mt: dict[str, float] = {c.centre_id: 0.0 for c in sorted_centres}
     centre_cost: dict[str, float] = {c.centre_id: 0.0 for c in sorted_centres}
     centre_dispatch_weeks: dict[str, list[int]] = {c.centre_id: [] for c in sorted_centres}
+    consignments: list[dict[str, Any]] = []
+    circle_region = {
+        "Zanskar": "Kargil",
+        "Khaltsi": "Leh",
+        "Nubra": "Leh",
+        "Changthang": "Leh",
+        "Nyoma": "Leh",
+        "Durbuk": "Leh",
+    }
 
     for week in range(eng_simulate.PLANNING_WEEKS):
         week_start = start + timedelta(weeks=week)
@@ -489,7 +612,7 @@ def build_dispatch_plan(
                 future.append((arrival_week, cid, commodity, amount))
         in_transit = future
 
-        budget = min(plan.weekly_fractions[week] * total_target, capacity)
+        budget = min(plan.weekly_fractions[week] * total_target, capacity) if math.isfinite(capacity) else plan.weekly_fractions[week] * total_target
         is_closed = week >= closure_week
 
         if is_closed:
@@ -542,13 +665,31 @@ def build_dispatch_plan(
 
             access_loads[c.access_class] += amount
             arrival_week = week + eng_simulate.TRAVEL_WEEKS[c.access_class]
-            if start + timedelta(weeks=arrival_week) < winter.closure_start:
+            arrival_date = start + timedelta(weeks=arrival_week)
+            is_on_time = arrival_date < winter.closure_start
+            if is_on_time:
                 in_transit.append((arrival_week, cid, commodity, amount))
                 occupied[(cid, commodity)] += amount
             else:
                 week_stranded += amount
                 centre_stranded_mt[cid] += amount
                 week_by_centre[cid]["_stranded"] += amount
+
+            consignments.append({
+                "consignment_id": f"CON-W{week:02d}-{len(consignments) + 1:04d}",
+                "week": week,
+                "dispatch_date": week_start.isoformat(),
+                "expected_arrival": arrival_date.isoformat(),
+                "centre_id": cid,
+                "village": c.name,
+                "circle": c.circle,
+                "region": c.district if c.district in ("Leh", "Kargil") else circle_region.get(c.circle, "Leh"),
+                "depot": c.depot,
+                "access_class": c.access_class,
+                "commodity": commodity,
+                "tonnage_mt": round(amount, 3),
+                "status": "planned_on_time" if is_on_time else "stranded_risk",
+            })
 
         dispatched_total = sum(v["_total"] for v in week_by_centre.values())
         unspent = max(0.0, budget - dispatched_total)
@@ -627,6 +768,7 @@ def build_dispatch_plan(
     for c in sorted_centres:
         cid = c.centre_id
         t_mt = target_by_centre[cid]
+        raw_t_mt = raw_target_by_centre[cid]
         if t_mt <= eng_plan.ZERO_THRESHOLD:
             zero_demand_centres.append(c.name)
         allocated_total = sum(centre_dispatched_by_comm[cid].values())
@@ -650,6 +792,7 @@ def build_dispatch_plan(
             "travel_weeks": travel_wks,
             "last_safe_dispatch_week": last_safe,
             "storage_capacity_mt": round(c.storage_capacity_mt, 2),
+            "raw_target_mt": round(raw_t_mt, 2),
             "target_mt": round(t_mt, 2),
             "allocated_mt": round(allocated_total, 2),
             "delivered_mt": round(centre_delivered_mt[cid], 2),
@@ -658,7 +801,7 @@ def build_dispatch_plan(
             "vehicle_type": fleet[c.access_class]["vehicle_type"],
             "trips_needed": trips_needed,
             "transport_cost": round(centre_cost[cid], 2),
-            "storage_limited": t_mt > c.storage_capacity_mt + eng_plan.ZERO_THRESHOLD,
+            "storage_limited": raw_t_mt > c.storage_capacity_mt + eng_plan.ZERO_THRESHOLD,
             "dispatch_weeks": centre_dispatch_weeks[cid],
         })
 
@@ -750,7 +893,7 @@ def build_dispatch_plan(
             "access_priority": plan.access_priority,
             "safety_multiplier": plan.safety_multiplier,
             "commodity_order": list(plan.commodity_order),
-            "week_capacity_mt": round(capacity, 2),
+            "week_capacity_mt": round(capacity, 2) if math.isfinite(capacity) else None,
         },
         "winter": {
             "scenario_id": winter.scenario_id,
@@ -769,9 +912,11 @@ def build_dispatch_plan(
             "total_unspent_mt": round(sum(w["unspent_mt"] for w in weekly_rows if w["status"] != "closed"), 2),
             "total_transport_cost": round(total_transport_cost, 2),
             "total_trips": total_trips,
+            "total_consignments": len(consignments),
             "open_weeks": min(closure_week, eng_plan.PLANNING_WEEKS),
         },
         "weekly_dispatch": weekly_rows,
+        "consignments": consignments,
         "centre_deliveries": sorted(centre_deliveries, key=lambda r: (-r["transport_cost"], -r["allocated_mt"])),
         "routes": routes,
         "warnings": warnings,
@@ -1126,3 +1271,1109 @@ def export_final_plan_csv(final_data: dict[str, Any], kind: str) -> str:
         return buf.getvalue()
 
     raise ValueError(f"Unknown CSV export kind: {kind!r}")
+
+
+CIRCLE_REGION_MAP = {
+    "Zanskar": "Kargil",
+    "Khaltsi": "Leh",
+    "Nubra": "Leh",
+    "Changthang": "Leh",
+    "Nyoma": "Leh",
+    "Durbuk": "Leh",
+}
+
+
+def build_village_allocations(
+    plan: Plan,
+    plan_name: str,
+    winter: Winter,
+    centres: list[Centre],
+    demand: dict[tuple[str, str], float],
+    access_weights: dict[str, float],
+    week_capacity_mt: float | None = None,
+    fleet_spec: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Build Screen 5 village allocation dataset using engine.schedule + engine.simulate."""
+    schedules, outcome = eng_schedule.build_stocking_schedule(plan, winter, centres, demand, access_weights)
+    schedule_by_id = {s.centre_id: s for s in schedules}
+    dispatch_data = build_dispatch_plan(
+        plan, plan_name, winter, centres, demand, access_weights, week_capacity_mt, fleet_spec
+    )
+
+    sorted_centres = sorted(centres, key=lambda c: c.centre_id)
+    max_weight = max((access_weights[c.centre_id] for c in sorted_centres), default=1.0)
+    total_target_all = max(1e-9, outcome.total_target_mt)
+
+    # Index consignments per centre for weekly grants & stranded list
+    consignments_by_centre: dict[str, list[dict[str, Any]]] = {c.centre_id: [] for c in sorted_centres}
+    for con in dispatch_data["consignments"]:
+        consignments_by_centre[con["centre_id"]].append(con)
+
+    del_by_centre = {d["centre_id"]: d for d in dispatch_data["centre_deliveries"]}
+
+    villages: list[dict[str, Any]] = []
+    storage_limited_total_mt = 0.0
+
+    for c in sorted_centres:
+        cid = c.centre_id
+        d_info = del_by_centre[cid]
+        sched = schedule_by_id[cid]
+        region = c.district if c.district in ("Leh", "Kargil") else CIRCLE_REGION_MAP.get(c.circle, "Leh")
+        target_mt = sched.total_target_mt
+        raw_target_mt = d_info["raw_target_mt"]
+        allocated_mt = d_info["allocated_mt"]
+        delivered_mt = sched.total_delivered_mt
+        stranded_mt = sched.stranded_mt
+        unsent_mt = sched.unsent_mt
+        alloc_pct = (delivered_mt / target_mt * 100.0) if target_mt > 0 else 100.0
+        storage_gap = sched.storage_limited_mt
+        if storage_gap > eng_plan.ZERO_THRESHOLD:
+            storage_limited_total_mt += storage_gap
+
+        w = access_weights[cid]
+        demand_share_score = (1.0 - plan.access_priority) * (target_mt / total_target_all)
+        access_share_score = plan.access_priority * (w / max_weight) if max_weight > 0 else 0.0
+        initial_priority_score = demand_share_score + access_share_score
+
+        s_days = sum(outcome.shortage_days.get((cid, k), 0.0) for k in COMMODITIES)
+        leftover_mt = sum(outcome.leftover_mt.get((cid, k), 0.0) for k in COMMODITIES)
+
+        if s_days > 0 and (w > 1.0 or s_days >= 20 or stranded_mt > 0.01):
+            status = "critical"
+        elif storage_gap > eng_plan.ZERO_THRESHOLD or delivered_mt + 1e-6 < target_mt or s_days > 0:
+            status = "constrained"
+        else:
+            status = "full"
+
+        why_prioritised = [sched.priority_reason] if sched.priority_reason else []
+        why_prioritised.append(
+            f"Commodity grants fill sequentially in plan order: {' → '.join(plan.commodity_order)}."
+        )
+
+        prevented_reasons = [sched.constraint] if sched.constraint else []
+
+        # Per-commodity detail (against storable target + raw target)
+        commodity_rows = {}
+        for k in COMMODITIES:
+            m_mt = demand[(cid, k)]
+            raw_k = m_mt * eng_demand.PLANNING_MONTHS * plan.safety_multiplier
+            t_k = sched.target_mt.get(k, 0.0)
+            a_k = d_info["by_commodity"][k]
+            del_k = sched.delivered_mt.get(k, 0.0)
+            s_k = outcome.shortage_days.get((cid, k), 0.0)
+            ms_k = outcome.max_shortage_mt.get((cid, k), 0.0)
+            lo_k = outcome.leftover_mt.get((cid, k), 0.0)
+            stranded_k = sum(
+                con["tonnage_mt"]
+                for con in consignments_by_centre[cid]
+                if con["commodity"] == k and con["status"] == "stranded_risk"
+            )
+            commodity_rows[k] = {
+                "monthly_mt": round(m_mt, 4),
+                "raw_target_mt": round(raw_k, 2),
+                "target_mt": round(t_k, 2),
+                "allocated_mt": round(a_k, 2),
+                "delivered_mt": round(del_k, 2),
+                "stranded_mt": round(stranded_k, 2),
+                "shortage_days": round(s_k, 2),
+                "max_shortage_mt": round(ms_k, 3),
+                "leftover_mt": round(lo_k, 2),
+            }
+
+        weekly_grants: dict[int, float] = {}
+        for con in consignments_by_centre[cid]:
+            weekly_grants[con["week"]] = weekly_grants.get(con["week"], 0.0) + con["tonnage_mt"]
+
+        stranded_list = [con for con in consignments_by_centre[cid] if con["status"] == "stranded_risk"]
+
+        villages.append({
+            "centre_id": cid,
+            "name": c.name,
+            "circle": c.circle,
+            "region": region,
+            "district": c.district,
+            "depot": c.depot,
+            "population": c.population,
+            "households": c.households,
+            "access_class": c.access_class,
+            "access_weight": round(w, 2),
+            "road_distance_km": round(c.road_distance_km, 1),
+            "walk_hours": round(c.walk_hours, 1),
+            "travel_weeks": d_info["travel_weeks"],
+            "last_safe_dispatch_week": d_info["last_safe_dispatch_week"],
+            "storage_capacity_mt": round(c.storage_capacity_mt, 2),
+            "storage_gap_mt": round(storage_gap, 2),
+            "storage_limited": storage_gap > eng_plan.ZERO_THRESHOLD,
+            "raw_target_mt": round(raw_target_mt, 2),
+            "target_mt": round(target_mt, 2),
+            "allocated_mt": round(allocated_mt, 2),
+            "delivered_mt": round(delivered_mt, 2),
+            "stranded_mt": round(stranded_mt, 2),
+            "unsent_mt": round(unsent_mt, 2),
+            "allocation_pct": round(alloc_pct, 1),
+            "shortage_days": round(s_days, 2),
+            "leftover_mt": round(leftover_mt, 2),
+            "status": status,
+            "commodities": commodity_rows,
+            "explanation": {
+                "why_prioritised": why_prioritised,
+                "what_prevented_more": prevented_reasons,
+                "engine_account": eng_schedule.explain_centre(sched),
+                "priority_components": {
+                    "demand_share": round(demand_share_score, 5),
+                    "access_share": round(access_share_score, 5),
+                    "initial_priority": round(initial_priority_score, 5),
+                },
+                "weekly_grants": [
+                    {"week": wk, "allocated_mt": round(mt, 2)}
+                    for wk, mt in sorted(weekly_grants.items())
+                ],
+                "stranded_consignments": stranded_list,
+                "detailed_calc": {
+                    "foodgrain_kg_month": round(eng_demand.foodgrain_kg_per_month(c), 2),
+                    "planning_months": eng_demand.PLANNING_MONTHS,
+                    "safety_multiplier": plan.safety_multiplier,
+                    "weeks_isolated": max(eng_simulate.MIN_ISOLATION_WEEKS, round(winter.duration_days / eng_simulate.DAYS_PER_WEEK)),
+                },
+            },
+        })
+
+    return {
+        "plan": dispatch_data["plan"],
+        "winter": dispatch_data["winter"],
+        "summary": {
+            "total_villages": len(villages),
+            "total_target_mt": round(outcome.total_target_mt, 2),
+            "total_allocated_mt": round(dispatch_data["summary"]["total_dispatched_mt"], 2),
+            "total_delivered_mt": round(outcome.delivered_mt, 2),
+            "total_stranded_mt": round(dispatch_data["summary"]["total_stranded_mt"], 2),
+            "storage_limited_mt": round(outcome.storage_limited_mt, 2),
+            "storage_limited_villages": sum(1 for v in villages if v["storage_limited"]),
+        },
+        "villages": villages,
+    }
+
+
+def build_storage_analysis(
+    plan: Plan,
+    centres: list[Centre],
+    demand: dict[tuple[str, str], float],
+) -> dict[str, Any]:
+    """Build Screen 8 storage capacity analysis directly from centre storage vs planning target."""
+    sorted_centres = sorted(centres, key=lambda c: c.centre_id)
+    villages: list[dict[str, Any]] = []
+    total_storage = 0.0
+    total_required = 0.0
+    total_gap = 0.0
+    affected_count = 0
+    changthang_affected = 0
+
+    for c in sorted_centres:
+        cid = c.centre_id
+        cap = c.storage_capacity_mt
+        total_storage += cap
+
+        req_by_comm = {
+            k: demand[(cid, k)] * eng_demand.PLANNING_MONTHS * plan.safety_multiplier
+            for k in COMMODITIES
+        }
+        required = sum(req_by_comm.values())
+        total_required += required
+        gap = max(0.0, required - cap)
+        total_gap += gap
+        is_affected = gap > eng_plan.ZERO_THRESHOLD
+        if is_affected:
+            affected_count += 1
+            if c.circle == "Changthang":
+                changthang_affected += 1
+
+        # Determine which commodities are displaced when filling in plan.commodity_order up to storage cap
+        rem_cap = cap
+        displaced: list[str] = []
+        for k in plan.commodity_order:
+            need_k = req_by_comm[k]
+            if need_k <= eng_plan.ZERO_THRESHOLD:
+                continue
+            if rem_cap >= need_k - eng_plan.ZERO_THRESHOLD:
+                rem_cap -= need_k
+            elif rem_cap > eng_plan.ZERO_THRESHOLD:
+                rem_cap = 0.0
+                displaced.append(f"{k} (partial)")
+            else:
+                displaced.append(k)
+
+        util_pct = (required / cap * 100.0) if cap > 0 else 0.0
+
+        villages.append({
+            "centre_id": cid,
+            "name": c.name,
+            "circle": c.circle,
+            "region": c.district if c.district in ("Leh", "Kargil") else CIRCLE_REGION_MAP.get(c.circle, "Leh"),
+            "depot": c.depot,
+            "access_class": c.access_class,
+            "lat": c.lat,
+            "lon": c.lon,
+            "available_capacity_mt": round(cap, 2),
+            "required_capacity_mt": round(required, 2),
+            "additional_space_required_mt": round(gap, 2),
+            "utilization_pct": round(util_pct, 1),
+            "affected": is_affected,
+            "is_changthang": c.circle == "Changthang",
+            "displaced_commodities": displaced,
+        })
+
+    villages.sort(key=lambda v: (-v["additional_space_required_mt"], -v["utilization_pct"], v["centre_id"]))
+
+    return {
+        "summary": {
+            "total_storage_mt": round(total_storage, 2),
+            "total_required_mt": round(total_required, 2),
+            "total_storage_gap_mt": round(total_gap, 2),
+            "affected_villages": affected_count,
+            "total_villages": len(villages),
+            "changthang_affected_in_dataset": changthang_affected,
+            "overall_utilization_pct": round((total_required / total_storage * 100.0) if total_storage > 0 else 0.0, 1),
+        },
+        "project_finding": {
+            "title": "Documented Project Finding: Changthang Storerooms",
+            "changthang_storerooms_count": 7,
+            "approx_additional_capacity_mt": 60,
+            "description": (
+                "Project assessment across the full 404-centre Ladakh baseline identified seven Changthang storerooms "
+                "requiring approximately 60 MT of additional storage capacity. This benchmark is reported separately "
+                "from the live dataset count above."
+            ),
+        },
+        "villages": villages,
+    }
+
+
+def export_consignments_csv(dispatch_data: dict[str, Any]) -> str:
+    """Serialize planned consignments to CSV."""
+    buf = io.StringIO()
+    fieldnames = [
+        "consignment_id", "week", "dispatch_date", "expected_arrival",
+        "centre_id", "village", "circle", "region", "depot", "access_class",
+        "commodity", "tonnage_mt", "status",
+    ]
+    writer = csv.DictWriter(buf, fieldnames=fieldnames)
+    writer.writeheader()
+    for row in dispatch_data.get("consignments", []):
+        writer.writerow({k: row.get(k) for k in fieldnames})
+    return buf.getvalue()
+
+
+def _parse_iso_date(value: str | date) -> date:
+    if isinstance(value, date):
+        return value
+    return datetime.fromisoformat(str(value)[:10]).date()
+
+
+def validate_and_parse_inventory_rows(
+    centres: list[Centre],
+    inventory_overrides: list[dict[str, Any]] | None = None,
+    csv_text: str | None = None,
+) -> tuple[dict[tuple[str, str], float], list[str], int]:
+    """Validate manual or CSV-uploaded village inventory entries."""
+    by_id = {c.centre_id: c for c in centres}
+    parsed: dict[tuple[str, str], float] = {}
+    errors: list[str] = []
+    rows_read = 0
+
+    def ingest_row(row: dict[str, Any], row_label: str) -> None:
+        nonlocal rows_read
+        norm = {str(k).strip().lower(): v for k, v in row.items() if k is not None}
+        cid = str(norm.get("centre_id") or "").strip()
+        if not cid:
+            errors.append(f"{row_label}: missing centre_id")
+            return
+        if cid not in by_id:
+            errors.append(f"{row_label}: unknown centre_id '{cid}'")
+            return
+        rows_read += 1
+        for k in COMMODITIES:
+            raw_val = norm.get(k, norm.get(f"{k}_mt", None))
+            if raw_val is None or str(raw_val).strip() == "":
+                continue
+            try:
+                val = float(raw_val)
+            except (TypeError, ValueError):
+                errors.append(f"{row_label} ({cid}): invalid {k} quantity '{raw_val}'")
+                continue
+            if not math.isfinite(val) or val < 0:
+                errors.append(f"{row_label} ({cid}): {k} quantity must be >= 0 (got {raw_val})")
+                continue
+            parsed[(cid, k)] = val
+
+    if csv_text and csv_text.strip():
+        reader = csv.DictReader(io.StringIO(csv_text.strip()))
+        if not reader.fieldnames or "centre_id" not in [f.strip().lower() for f in reader.fieldnames if f]:
+            errors.append("CSV must include a 'centre_id' column header alongside commodity columns (medicine, rice, atta, kerosene, fodder).")
+        else:
+            for idx, r in enumerate(reader, start=2):
+                ingest_row(r, f"CSV line {idx}")
+
+    if inventory_overrides:
+        for idx, r in enumerate(inventory_overrides, start=1):
+            ingest_row(r, f"Row {idx}")
+
+    return parsed, errors, rows_read
+
+
+def build_replan_preview(
+    active_plan: Plan,
+    active_plan_name: str,
+    winter: Winter,
+    centres: list[Centre],
+    demand: dict[tuple[str, str], float],
+    access_weights: dict[str, float],
+    as_of_week: int = 8,
+    revised_closure_date: str | None = None,
+    revised_duration_days: int | None = None,
+) -> dict[str, Any]:
+    """Compute at-risk consignments and baseline on-hand inventory for Mid-season Replanning."""
+    as_of_week = max(0, min(eng_plan.PLANNING_WEEKS - 1, int(as_of_week)))
+    p_start = eng_simulate.planning_start(winter)
+    current_date = p_start + timedelta(weeks=as_of_week)
+    rev_closure = _parse_iso_date(revised_closure_date) if revised_closure_date else winter.closure_start
+    rev_dur = int(revised_duration_days) if revised_duration_days is not None else winter.duration_days
+    rev_dur = max(14, min(220, rev_dur))
+
+    schedules, baseline_outcome = eng_schedule.build_stocking_schedule(
+        active_plan, winter, centres, demand, access_weights
+    )
+    at_risk_list = eng_replan.dispatches_at_risk(schedules, winter, rev_closure, as_of_week=as_of_week)
+    on_hand = eng_replan.stock_on_hand(schedules, as_of_week)
+    by_centre = {c.centre_id: c for c in centres}
+
+    at_risk_rows = []
+    affected_village_map: dict[str, dict[str, Any]] = {}
+    affected_commodities: dict[str, float] = {k: 0.0 for k in COMMODITIES}
+
+    for r in at_risk_list:
+        c = by_centre[r.centre_id]
+        region = c.district if c.district in ("Leh", "Kargil") else CIRCLE_REGION_MAP.get(c.circle, "Leh")
+        at_risk_rows.append({
+            "centre_id": r.centre_id,
+            "centre_name": r.centre_name,
+            "circle": c.circle,
+            "region": region,
+            "commodity": r.commodity,
+            "mt": round(r.mt, 2),
+            "dispatch_date": r.dispatch_date,
+            "would_arrive": r.would_arrive,
+            "access_class": r.access_class,
+            "days_late": r.days_late,
+        })
+        affected_commodities[r.commodity] = round(affected_commodities[r.commodity] + r.mt, 2)
+        if r.centre_id not in affected_village_map:
+            affected_village_map[r.centre_id] = {
+                "centre_id": r.centre_id,
+                "name": c.name,
+                "circle": c.circle,
+                "region": region,
+                "access_class": c.access_class,
+                "lat": c.lat,
+                "lon": c.lon,
+                "at_risk_mt": 0.0,
+                "at_risk_count": 0,
+                "max_days_late": 0,
+                "commodities": [],
+            }
+        v_entry = affected_village_map[r.centre_id]
+        v_entry["at_risk_mt"] = round(v_entry["at_risk_mt"] + r.mt, 2)
+        v_entry["at_risk_count"] += 1
+        v_entry["max_days_late"] = max(v_entry["max_days_late"], r.days_late)
+        if r.commodity not in v_entry["commodities"]:
+            v_entry["commodities"].append(r.commodity)
+
+    # Village inventory baseline summary (for Section B editable table / CSV template)
+    village_inventory = []
+    for c in sorted(centres, key=lambda x: x.centre_id):
+        region = c.district if c.district in ("Leh", "Kargil") else CIRCLE_REGION_MAP.get(c.circle, "Leh")
+        comm_vals = {k: round(on_hand.get((c.centre_id, k), 0.0), 2) for k in COMMODITIES}
+        village_inventory.append({
+            "centre_id": c.centre_id,
+            "name": c.name,
+            "circle": c.circle,
+            "region": region,
+            "access_class": c.access_class,
+            "storage_capacity_mt": round(c.storage_capacity_mt, 2),
+            "on_hand": comm_vals,
+            "total_on_hand_mt": round(sum(comm_vals.values()), 2),
+        })
+
+    remaining_scheduled_mt = sum(
+        d.mt
+        for s in schedules
+        for d in s.dispatches
+        if d.week >= as_of_week
+    )
+    total_at_risk_mt = sum(r.mt for r in at_risk_list)
+    delivered_to_date_mt = sum(on_hand.values())
+
+    affected_villages = sorted(
+        affected_village_map.values(),
+        key=lambda v: (-v["at_risk_mt"], -v["max_days_late"]),
+    )
+
+    return {
+        "conditions": {
+            "planning_start": p_start.isoformat(),
+            "current_date": current_date.isoformat(),
+            "as_of_week": as_of_week,
+            "original_scenario_id": winter.scenario_id,
+            "original_closure_start": winter.closure_start.isoformat(),
+            "original_duration_days": winter.duration_days,
+            "revised_closure_date": rev_closure.isoformat(),
+            "revised_closure_week": max(0, (rev_closure - p_start).days // eng_simulate.DAYS_PER_WEEK),
+            "revised_duration_days": rev_dur,
+            "weeks_remaining": eng_plan.PLANNING_WEEKS - as_of_week,
+        },
+        "original_plan": {
+            "name": active_plan_name,
+            "safety_multiplier": round(active_plan.safety_multiplier, 3),
+            "access_priority": round(active_plan.access_priority, 3),
+            "commodity_order": list(active_plan.commodity_order),
+            "weekly_fractions": [round(float(x), 4) for x in active_plan.weekly_fractions],
+            "delivered_mt_baseline": round(baseline_outcome.delivered_mt, 2),
+        },
+        "summary": {
+            "at_risk_consignments": len(at_risk_rows),
+            "tonnage_at_risk_mt": round(total_at_risk_mt, 2),
+            "affected_villages_count": len(affected_villages),
+            "affected_commodities": [
+                {"commodity": k, "tonnage_mt": round(v, 2)}
+                for k, v in affected_commodities.items()
+                if v > 0
+            ],
+            "delivered_to_date_mt": round(delivered_to_date_mt, 2),
+            "remaining_scheduled_mt": round(remaining_scheduled_mt, 2),
+            "recoverable_mt": round(total_at_risk_mt, 2),
+        },
+        "at_risk_consignments": at_risk_rows[:300],
+        "affected_villages": affected_villages,
+        "village_inventory": village_inventory,
+    }
+
+
+def _remaining_window_fractions(front_load: float, as_of_week: int) -> tuple[float, ...]:
+    """Allocate 100% of remaining budget across [as_of_week..15] using front_load decay."""
+    rem_len = max(1, eng_plan.PLANNING_WEEKS - as_of_week)
+    if rem_len == 1:
+        tail = [1.0]
+    else:
+        raw = [math.exp(-front_load * i / (rem_len - 1)) for i in range(rem_len)]
+        s = sum(raw) or 1.0
+        tail = [v / s for v in raw]
+    return tuple(([0.0] * as_of_week) + tail)
+
+
+def _eval_midseason(
+    plan: Plan,
+    winters: list[Winter],
+    centres: list[Centre],
+    demand: dict[tuple[str, str], float],
+    access_weights: dict[str, float],
+    as_of_week: int,
+    initial_stock: dict[tuple[str, str], float],
+) -> tuple[float, float, float]:
+    """Evaluate a plan from as_of_week + ground-truth initial_stock across winters."""
+    scores: list[float] = []
+    short_days: list[float] = []
+    for w in winters:
+        out = simulate(
+            plan, w, centres, demand, access_weights,
+            start_week=as_of_week, initial_stock=initial_stock,
+        )
+        scores.append(score(out))
+        short_days.append(out.total_shortage_days())
+    mean_cost = sum(scores) / max(1, len(scores))
+    weights_arr = [w.weight for w in winters]
+    cvar_10 = eng_risk.cvar(scores, weights_arr, 0.10) if scores else 0.0
+    worst_short = max(short_days) if short_days else 0.0
+    return mean_cost, cvar_10, worst_short
+
+
+def run_midseason_replan(
+    active_plan: Plan,
+    active_plan_name: str,
+    winter: Winter,
+    centres: list[Centre],
+    demand: dict[tuple[str, str], float],
+    access_weights: dict[str, float],
+    as_of_week: int = 8,
+    revised_closure_date: str | None = None,
+    revised_duration_days: int | None = None,
+    objective: str = "cvar",
+    inventory_overrides: list[dict[str, Any]] | None = None,
+    csv_text: str | None = None,
+) -> dict[str, Any]:
+    """Run mid-season emergency replanning using engine.replan & engine.simulate(start_week, initial_stock)."""
+    parsed_inv, val_errors, rows_read = validate_and_parse_inventory_rows(
+        centres, inventory_overrides=inventory_overrides, csv_text=csv_text
+    )
+    if val_errors:
+        raise ValueError("Inventory validation failed: " + "; ".join(val_errors[:5]))
+
+    as_of_week = max(0, min(eng_plan.PLANNING_WEEKS - 1, int(as_of_week)))
+    rev_closure = _parse_iso_date(revised_closure_date) if revised_closure_date else winter.closure_start
+    rev_dur = int(revised_duration_days) if revised_duration_days is not None else winter.duration_days
+    rev_dur = max(14, min(220, rev_dur))
+    if objective not in ("cvar", "mean", "people"):
+        objective = "cvar"
+
+    exact_revised_winter = Winter(
+        winter.scenario_id,
+        rev_closure,
+        rev_closure + timedelta(days=rev_dur),
+        rev_dur,
+        1.0,
+    )
+    revised_winters = [
+        Winter(
+            winter.scenario_id * 10 + i,
+            rev_closure + timedelta(days=offset),
+            rev_closure + timedelta(days=offset + rev_dur),
+            rev_dur,
+            0.2,
+        )
+        for i, offset in enumerate((-6, -3, 0, 3, 6))
+    ]
+
+    # Before state under revised closure from actual inventory on the ground
+    base_schedules, _ = eng_schedule.build_stocking_schedule(
+        active_plan, winter, centres, demand, access_weights
+    )
+    baseline_on_hand = eng_replan.stock_on_hand(base_schedules, as_of_week)
+
+    actual_on_hand = dict(baseline_on_hand)
+    actual_on_hand.update(parsed_inv)
+    baseline_on_hand_mt = sum(baseline_on_hand.values())
+    actual_on_hand_mt = sum(actual_on_hand.values())
+
+    before_risk = eng_replan.dispatches_at_risk(base_schedules, winter, rev_closure, as_of_week=as_of_week)
+    before_outcome = simulate(
+        active_plan, exact_revised_winter, centres, demand, access_weights,
+        start_week=as_of_week, initial_stock=actual_on_hand,
+    )
+    before_mean, before_cvar, before_worst_short = _eval_midseason(
+        active_plan, revised_winters, centres, demand, access_weights, as_of_week, actual_on_hand
+    )
+    before_trace: list[dict] = []
+    eng_simulate._dispatch(
+        active_plan, exact_revised_winter, centres, demand, access_weights, None,
+        trace=before_trace, start_week=as_of_week, initial_stock=actual_on_hand,
+    )
+
+    min_safety = min(
+        eng_plan.MAX_SAFETY_MULTIPLIER,
+        max(
+            eng_plan.MIN_SAFETY_MULTIPLIER,
+            round(eng_optimise.minimum_safety_multiplier(revised_winters), 2),
+        ),
+    )
+    safety_choices = sorted({
+        round(active_plan.safety_multiplier, 2),
+        min_safety,
+        min(eng_plan.MAX_SAFETY_MULTIPLIER, round(max(1.2, min_safety), 2)),
+        1.5,
+    })
+    front_loads = (0.0, 2.0, 6.0, 12.0, 24.0)
+    access_choices = (0.0, 0.5, 1.0)
+    med_first = ("medicine",) + tuple(k for k in DEFAULT_LOAD_ORDER if k != "medicine")
+    order_choices = (
+        tuple(active_plan.commodity_order),
+        DEFAULT_LOAD_ORDER,
+        med_first,
+    )
+
+    best_meta: tuple[float, float, float, tuple[str, ...]] | None = None
+    best_obj = before_mean if objective == "mean" else (before_worst_short if objective == "people" else before_cvar)
+    best_mean, best_cvar = before_mean, before_cvar
+    best_plan = active_plan
+    evaluated_count = 0
+
+    for order in dict.fromkeys(order_choices):
+        for safety in safety_choices:
+            for fl in front_loads:
+                fracs = _remaining_window_fractions(fl, as_of_week)
+                for ap in access_choices:
+                    p = Plan(fracs, ap, safety, order)
+                    if not eng_plan.is_legal(p):
+                        continue
+                    m_cost, c_cost, w_short = _eval_midseason(
+                        p, revised_winters, centres, demand, access_weights, as_of_week, actual_on_hand
+                    )
+                    evaluated_count += 1
+                    score_val = m_cost if objective == "mean" else (w_short if objective == "people" else c_cost)
+                    if score_val < best_obj - 1e-6:
+                        best_obj = score_val
+                        best_mean, best_cvar = m_cost, c_cost
+                        best_meta = (fl, ap, safety, order)
+                        best_plan = p
+
+    after_outcome = simulate(
+        best_plan, exact_revised_winter, centres, demand, access_weights,
+        start_week=as_of_week, initial_stock=actual_on_hand,
+    )
+    after_trace: list[dict] = []
+    eng_simulate._dispatch(
+        best_plan, exact_revised_winter, centres, demand, access_weights, None,
+        trace=after_trace, start_week=as_of_week, initial_stock=actual_on_hand,
+    )
+    after_risk = [row for row in after_trace if row.get("stranded")]
+
+    remaining_short_villages = []
+    by_centre = {c.centre_id: c for c in centres}
+    short_by_cid: dict[str, float] = {}
+    max_short_by_cid: dict[str, float] = {}
+    for (cid, _comm), sd in after_outcome.shortage_days.items():
+        if sd > 0:
+            short_by_cid[cid] = short_by_cid.get(cid, 0.0) + sd
+            max_short_by_cid[cid] = max(max_short_by_cid.get(cid, 0.0), after_outcome.max_shortage_mt.get((cid, _comm), 0.0))
+
+    for cid, total_sd in short_by_cid.items():
+        c = by_centre[cid]
+        region = c.district if c.district in ("Leh", "Kargil") else CIRCLE_REGION_MAP.get(c.circle, "Leh")
+        remaining_short_villages.append({
+            "centre_id": cid,
+            "name": c.name,
+            "circle": c.circle,
+            "region": region,
+            "access_class": c.access_class,
+            "shortage_days": round(total_sd, 1),
+            "max_shortage_mt": round(max_short_by_cid.get(cid, 0.0), 2),
+        })
+    remaining_short_villages.sort(key=lambda r: (-r["shortage_days"], -r["max_shortage_mt"]))
+
+    before_at_risk_mt = sum(r.mt for r in before_risk)
+    after_at_risk_mt = sum(row["mt"] for row in after_risk)
+    before_stranded_mt = sum(row["mt"] for row in before_trace if row.get("stranded"))
+    after_stranded_mt = after_at_risk_mt
+    before_remaining_mt = sum(row["mt"] for row in before_trace if not row.get("stranded"))
+    after_remaining_mt = sum(row["mt"] for row in after_trace if not row.get("stranded"))
+    before_short_days = float(before_outcome.total_shortage_days())
+    after_short_days = float(after_outcome.total_shortage_days())
+    improvement_pct = (1.0 - (best_cvar / before_cvar)) * 100.0 if before_cvar > 0 else 0.0
+
+    changes = []
+    if best_meta is not None:
+        fl, ap, safety, order = best_meta
+        changes.append(f"Concentrated remaining weeks ({as_of_week}–15) with front-load={fl:+.1f} ({eng_optimise.describe_schedule(best_plan.weekly_fractions)})")
+        if abs(safety - active_plan.safety_multiplier) > 1e-6:
+            changes.append(f"Safety multiplier adjusted {active_plan.safety_multiplier:.2f}× → {safety:.2f}×")
+        if abs(ap - active_plan.access_priority) > 1e-6:
+            changes.append(f"Access priority shifted {active_plan.access_priority:.2f} → {ap:.2f}")
+        if tuple(order) != tuple(active_plan.commodity_order):
+            changes.append(f"Commodity load order updated to {' > '.join(order)}")
+    else:
+        changes.append("Original September plan already matched or outperformed tested remaining-window revisions.")
+
+    return {
+        "as_of_week": as_of_week,
+        "weeks_remaining": eng_plan.PLANNING_WEEKS - as_of_week,
+        "revised_closure_date": rev_closure.isoformat(),
+        "revised_duration_days": rev_dur,
+        "objective": objective,
+        "candidates_evaluated": evaluated_count,
+        "kept_original": best_meta is None,
+        "inventory_check": {
+            "rows_overridden": len(parsed_inv),
+            "uploaded_rows_read": rows_read,
+            "baseline_on_hand_mt": round(baseline_on_hand_mt, 2),
+            "actual_on_hand_mt": round(actual_on_hand_mt, 2),
+            "variance_mt": round(actual_on_hand_mt - baseline_on_hand_mt, 2),
+        },
+        "before": {
+            "plan_name": active_plan_name,
+            "at_risk_consignments": len(before_risk),
+            "tonnage_at_risk_mt": round(before_at_risk_mt, 2),
+            "projected_shortage_days": round(before_short_days, 1),
+            "centres_short": len(before_outcome.centres_short()),
+            "delivered_mt": round(before_outcome.delivered_mt, 2),
+            "stranded_mt": round(before_stranded_mt, 2),
+            "undelivered_mt": round(before_outcome.undelivered_mt, 2),
+            "cvar_10": round(before_cvar, 1),
+            "mean_cost": round(before_mean, 1),
+            "remaining_dispatches_mt": round(before_remaining_mt, 2),
+        },
+        "after": {
+            "plan_name": f"Revised Replan (front-load {best_meta[0]:+.1f})" if best_meta else active_plan_name,
+            "at_risk_consignments": len(after_risk),
+            "tonnage_at_risk_mt": round(after_at_risk_mt, 2),
+            "projected_shortage_days": round(after_short_days, 1),
+            "centres_short": len(after_outcome.centres_short()),
+            "delivered_mt": round(after_outcome.delivered_mt, 2),
+            "stranded_mt": round(after_stranded_mt, 2),
+            "undelivered_mt": round(after_outcome.undelivered_mt, 2),
+            "cvar_10": round(best_cvar, 1),
+            "mean_cost": round(best_mean, 1),
+            "remaining_dispatches_mt": round(after_remaining_mt, 2),
+        },
+        "deltas": {
+            "at_risk_consignments": len(after_risk) - len(before_risk),
+            "recoverable_tonnage_mt": round(max(0.0, before_at_risk_mt - after_at_risk_mt), 2),
+            "shortage_days_saved": round(before_short_days - after_short_days, 1),
+            "centres_short_delta": len(after_outcome.centres_short()) - len(before_outcome.centres_short()),
+            "cvar_improvement_pct": round(improvement_pct, 1),
+        },
+        "revised_plan": {
+            "name": f"Revised Emergency Plan ({rev_closure.isoformat()})",
+            "weekly_fractions": [round(float(x), 4) for x in best_plan.weekly_fractions],
+            "safety_multiplier": round(best_plan.safety_multiplier, 3),
+            "access_priority": round(best_plan.access_priority, 3),
+            "commodity_order": list(best_plan.commodity_order),
+        },
+        "changes": changes,
+        "remaining_at_risk_villages": remaining_short_villages,
+    }
+
+
+def _policy_checks_from_outcome(outcome, population_total: int) -> dict[str, Any]:
+    food_days = sum(
+        days
+        for (_, comm), days in outcome.shortage_days.items()
+        if comm in ("rice", "atta")
+    )
+    med_days = sum(
+        days
+        for (_, comm), days in outcome.shortage_days.items()
+        if comm == "medicine"
+    )
+    centres_short = len(outcome.centres_short())
+    return {
+        "no_food_shortage": food_days <= 0.0,
+        "no_medicine_shortage": med_days <= 0.0,
+        "nobody_left_short": centres_short == 0,
+        "all_passed": food_days <= 0.0 and med_days <= 0.0 and centres_short == 0,
+        "food_shortage_days": round(food_days, 1),
+        "medicine_shortage_days": round(med_days, 1),
+        "centres_short": centres_short,
+        "total_population": population_total,
+    }
+
+
+def build_historical_validation(
+    centres: list[Centre],
+    demand: dict[tuple[str, str], float],
+    access_weights: dict[str, float],
+    active_plan: Plan,
+    active_plan_name: str,
+) -> dict[str, Any]:
+    """Validate calendar-based baseline vs proposed/active plan on 8 reconstructed winters (2017-18 to 2024-25)."""
+    closures_path = Path(__file__).resolve().parents[1] / "data" / "curated" / "closures.csv"
+    if not closures_path.exists():
+        raise FileNotFoundError(f"Historical closures file not found at {closures_path}")
+
+    calendar_plan = eng_plan.even_spread_plan()
+    # If active plan IS default calendar spread, also synthesize a front-loaded 1.5x proposed candidate for true comparison
+    proposed_plan = active_plan
+    proposed_name = active_plan_name
+    if (
+        tuple(round(x, 4) for x in active_plan.weekly_fractions)
+        == tuple(round(x, 4) for x in calendar_plan.weekly_fractions)
+        and abs(active_plan.safety_multiplier - calendar_plan.safety_multiplier) < 1e-4
+        and abs(active_plan.access_priority - calendar_plan.access_priority) < 1e-4
+    ):
+        proposed_plan = Plan(
+            eng_optimise.fractions_from_front_load(6.0),
+            0.5,
+            1.5,
+            DEFAULT_LOAD_ORDER,
+        )
+        proposed_name = "Proposed Resilient Plan (Front-loaded 6.0, 1.5× safety)"
+
+    total_pop = sum(c.population for c in centres)
+    by_centre = {c.centre_id: c for c in centres}
+    rows_out: list[dict[str, Any]] = []
+
+    with closures_path.open("r", encoding="utf-8") as fh:
+        reader = csv.DictReader(fh)
+        for idx, row in enumerate(reader, start=1):
+            label = str(row["winter"]).strip()
+            closed_d = _parse_iso_date(row["closed_date"])
+            opened_d = _parse_iso_date(row["opened_date"])
+            dur_days = int(row["duration_days"])
+            published_dur = int(row["duration_days_published"]) if row.get("duration_days_published") else dur_days
+
+            winter_obj = Winter(idx, closed_d, opened_d, dur_days, 1.0 / 8.0)
+
+            cal_out = simulate(calendar_plan, winter_obj, centres, demand, access_weights)
+            prop_out = simulate(proposed_plan, winter_obj, centres, demand, access_weights)
+            cal_bk = breakdown(cal_out)
+            prop_bk = breakdown(prop_out)
+
+            cal_policy = _policy_checks_from_outcome(cal_out, total_pop)
+            prop_policy = _policy_checks_from_outcome(prop_out, total_pop)
+
+            prop_people_short = sum(
+                by_centre[cid].population
+                for cid in prop_out.centres_short()
+                if cid in by_centre
+            )
+            cal_people_short = sum(
+                by_centre[cid].population
+                for cid in cal_out.centres_short()
+                if cid in by_centre
+            )
+
+            # Failure explanation grounded in simulation metrics
+            weeks_iso = max(1, round(dur_days / 7))
+            cal_cover_days = round(eng_demand.PLANNING_MONTHS * 30 * calendar_plan.safety_multiplier)
+            prop_cover_days = round(eng_demand.PLANNING_MONTHS * 30 * proposed_plan.safety_multiplier)
+            failure_reason = ""
+            if not prop_policy["all_passed"]:
+                parts = []
+                if dur_days > prop_cover_days:
+                    parts.append(
+                        f"Closure of {dur_days} days ({weeks_iso} isolated weeks) exceeded the {prop_cover_days}-day buffer "
+                        f"({proposed_plan.safety_multiplier:.2f}× × 90d), exhausting reserves late in winter."
+                    )
+                if closed_d < _parse_iso_date(f"{closed_d.year}-12-15") and prop_out.undelivered_mt > 0:
+                    parts.append(
+                        f"Early closure on {closed_d.isoformat()} left {prop_out.undelivered_mt:.1f} MT undelivered or stranded before pass shut."
+                    )
+                if prop_out.centres_short():
+                    parts.append(
+                        f"{len(prop_out.centres_short())} centres (incl. storage-capped sheds) ran short of supplies."
+                    )
+                failure_reason = " ".join(parts)
+
+            rows_out.append({
+                "winter": label,
+                "scenario_id": idx,
+                "closed_date": closed_d.isoformat(),
+                "opened_date": opened_d.isoformat(),
+                "duration_days": dur_days,
+                "duration_days_published": published_dur,
+                "weeks_isolated": weeks_iso,
+                "is_extreme_failure_case": label in ("2017-18", "2018-19"),
+                "source_url": row.get("source_url") or "",
+                "corroborating_url": row.get("corroborating_url") or "",
+                "notes": row.get("notes") or "",
+                "failure_reason": failure_reason,
+                "calendar_baseline": {
+                    "shortage_days": round(cal_out.total_shortage_days(), 1),
+                    "centres_short": len(cal_out.centres_short()),
+                    "people_short": cal_people_short,
+                    "leftover_mt": round(cal_bk["excess_mt"], 2),
+                    "total_cost": round(score(cal_out), 1),
+                    "shortage_cost": round(cal_bk["shortage_cost"], 1),
+                    "excess_cost": round(cal_bk["excess_cost"], 1),
+                    "transport_cost": round(cal_bk["transport_cost"], 1),
+                    "delivered_mt": round(cal_out.delivered_mt, 2),
+                    "undelivered_mt": round(cal_out.undelivered_mt, 2),
+                    "policy": cal_policy,
+                },
+                "proposed_plan": {
+                    "shortage_days": round(prop_out.total_shortage_days(), 1),
+                    "centres_short": len(prop_out.centres_short()),
+                    "people_short": prop_people_short,
+                    "leftover_mt": round(prop_bk["excess_mt"], 2),
+                    "total_cost": round(score(prop_out), 1),
+                    "shortage_cost": round(prop_bk["shortage_cost"], 1),
+                    "excess_cost": round(prop_bk["excess_cost"], 1),
+                    "transport_cost": round(prop_bk["transport_cost"], 1),
+                    "delivered_mt": round(prop_out.delivered_mt, 2),
+                    "undelivered_mt": round(prop_out.undelivered_mt, 2),
+                    "policy": prop_policy,
+                },
+                "cover_days": {
+                    "calendar": cal_cover_days,
+                    "proposed": prop_cover_days,
+                },
+            })
+
+    cal_passes = sum(1 for r in rows_out if r["calendar_baseline"]["policy"]["all_passed"])
+    prop_passes = sum(1 for r in rows_out if r["proposed_plan"]["policy"]["all_passed"])
+    cal_avg_cost = sum(r["calendar_baseline"]["total_cost"] for r in rows_out) / max(1, len(rows_out))
+    prop_avg_cost = sum(r["proposed_plan"]["total_cost"] for r in rows_out) / max(1, len(rows_out))
+
+    return {
+        "period": "2017–18 to 2024–25",
+        "winters_count": len(rows_out),
+        "calendar_plan_name": "Existing Calendar-Based Stocking (16-week even spread, 1.5× safety)",
+        "proposed_plan_name": proposed_name,
+        "summary": {
+            "calendar_compliant_winters": cal_passes,
+            "proposed_compliant_winters": prop_passes,
+            "calendar_mean_cost": round(cal_avg_cost, 1),
+            "proposed_mean_cost": round(prop_avg_cost, 1),
+            "calendar_worst_shortage_days": round(max(r["calendar_baseline"]["shortage_days"] for r in rows_out), 1),
+            "proposed_worst_shortage_days": round(max(r["proposed_plan"]["shortage_days"] for r in rows_out), 1),
+            "cost_reduction_pct": round((1.0 - prop_avg_cost / cal_avg_cost) * 100.0, 1) if cal_avg_cost > 0 else 0.0,
+        },
+        "winters": rows_out,
+    }
+
+
+def build_data_assumptions_metadata() -> dict[str, Any]:
+    """Return data provenance, documented core assumptions, and discrepancies from curated metadata."""
+    data_dir = Path(__file__).resolve().parents[1] / "data" / "curated"
+    meta_path = data_dir / "centres.metadata.json"
+    prov_path = data_dir / "centres_provenance.csv"
+
+    metadata: dict[str, Any] = {}
+    if meta_path.exists():
+        metadata = json.loads(meta_path.read_text(encoding="utf-8"))
+
+    provenance_counts: dict[str, int] = {}
+    if prov_path.exists():
+        with prov_path.open("r", encoding="utf-8") as fh:
+            reader = csv.DictReader(fh)
+            for row in reader:
+                ds = str(row.get("data_source") or "unknown")
+                provenance_counts[ds] = provenance_counts.get(ds, 0) + 1
+
+    major_assumptions = [
+        {
+            "id": "shed_capacities",
+            "title": "1. Shed capacities are synthesised from village size",
+            "verification_status": "Synthesised baseline",
+            "status_tone": "warning",
+            "what_it_means": (
+                "Individual fair-price shop shed capacities (MT) are estimated proportional to block population and card counts rather than physically surveyed per warehouse."
+            ),
+            "why_it_matters": (
+                "Storage caps decide which villages are capped before winter (562.47 MT displaced across 28 centres in the current 404-shop baseline), directly gating safety-stock effectiveness."
+            ),
+            "what_improves_it": (
+                "Physical shed capacity audits (floor area × stackable height in MT) from Leh and Kargil FCS&CA sub-depots."
+            ),
+        },
+        {
+            "id": "entitlement_vs_offtake",
+            "title": "2. Consumption follows entitlement rather than actual offtake",
+            "verification_status": "Legal norm (NFSA / UT)",
+            "status_tone": "info",
+            "what_it_means": (
+                "Monthly foodgrain (5 kg/PHH soul, 35 kg/AAY card), kerosene (5 L/HH), fodder (120 kg/HH with circle multiplier), and medicine (15 kg/1,000 people) use statutory entitlements rather than POS sale registers."
+            ),
+            "why_it_matters": (
+                "Overstates or understates real winter burn rates in villages where households maintain private stocks or lift less than full monthly quotas."
+            ),
+            "what_improves_it": (
+                "Village-wise e-POS monthly offtake logs across October–April from FCS&CA Ladakh."
+            ),
+        },
+        {
+            "id": "waste_pricing",
+            "title": "3. Waste pricing is judgement-based",
+            "verification_status": "Model parameter",
+            "status_tone": "warning",
+            "what_it_means": (
+                f"Leftover stock is priced using judgement-based carryover tiers (200 / 800 / 2,500 cost units per excess MT by months of cover, or {int(eng_cost.LAMBDA_EXCESS):,} flat fallback) against {int(eng_cost.SHORTAGE_DAY_VALUE):,} cost units × criticality × access weight per shortage day."
+            ),
+            "why_it_matters": (
+                "Governs the trade-off between holding higher multi-month safety buffers and carrying excess grain/fodder at spring reopening."
+            ),
+            "what_improves_it": (
+                "Historical spoilage write-off accounting and shelf-life loss audits from district civil supplies stores."
+            ),
+        },
+        {
+            "id": "eight_winters",
+            "title": "4. Closure modelling uses eight reconstructed winters",
+            "verification_status": "Historical + synthetic distribution",
+            "status_tone": "ok",
+            "what_it_means": (
+                "Synthetic winter draws (10,000 scenarios) are calibrated around eight reconstructed Zojila closure records (2017–18 through 2024–25) compiled from official releases and news reports."
+            ),
+            "why_it_matters": (
+                "Rare severe winters such as 2018–19 (164 days closed) and 2017–18 (117 days) establish tail-risk Tail/CVaR exposure."
+            ),
+            "what_improves_it": (
+                "Complete multi-decade BRO / PWD daily pass logbooks (Zojila, Chang La, Khardung La, Penzi La) with weather co-variates."
+            ),
+        },
+    ]
+
+    return {
+        "major_assumptions": major_assumptions,
+        "curated_metadata": metadata,
+        "provenance_counts": provenance_counts,
+        "transport_assumptions": {
+            "travel_weeks": dict(eng_simulate.TRAVEL_WEEKS),
+            "cost_per_mt_km": float(eng_simulate.COST_PER_MT_KM),
+            "walk_in_premium_per_mt_hour": float(eng_simulate.WALK_IN_PREMIUM_PER_MT_HOUR),
+            "weekly_capacity_limit_enabled": eng_simulate.WEEKLY_CAPACITY_LIMIT,
+        },
+    }
+
+
+def export_report_csv(report_type: str, payload: dict[str, Any]) -> str:
+    """Export any of the 7 report types to CSV."""
+    buf = io.StringIO()
+    if report_type == "winter-readiness":
+        writer = csv.writer(buf)
+        writer.writerow(["Metric", "Value", "Unit"])
+        for k, v in payload.get("kpis", {}).items():
+            writer.writerow([k, v, ""])
+        return buf.getvalue()
+    if report_type == "plan-comparison":
+        writer = csv.writer(buf)
+        writer.writerow(["Plan", "Mean Cost", "CVaR 10%", "Worst Case", "Mean Shortage Days", "Leftover MT", "Transport Cost"])
+        rows = payload.get("three_plans") or payload.get("candidates") or []
+        for c in rows:
+            writer.writerow([
+                c.get("name"),
+                c.get("mean_score"),
+                c.get("cvar_10_score"),
+                c.get("worst_case_score"),
+                c.get("mean_shortage_days"),
+                c.get("mean_excess_mt"),
+                c.get("mean_transport_cost"),
+            ])
+        return buf.getvalue()
+    if report_type == "village-allocation":
+        writer = csv.writer(buf)
+        writer.writerow(["Centre ID", "Village", "Circle", "Region", "Access", "Target MT", "Delivered MT", "Allocation %", "Storage Gap MT", "Shortage Days", "Status"])
+        for v in payload.get("villages", []):
+            writer.writerow([
+                v.get("centre_id"), v.get("name"), v.get("circle"), v.get("region"),
+                v.get("access_class"), v.get("target_mt"), v.get("delivered_mt"),
+                v.get("allocation_pct"), v.get("storage_limited_mt"), v.get("shortage_days"), v.get("status"),
+            ])
+        return buf.getvalue()
+    if report_type == "dispatch-schedule":
+        return export_consignments_csv(payload)
+    if report_type == "storage-analysis":
+        writer = csv.writer(buf)
+        writer.writerow(["Centre ID", "Village", "Circle", "Region", "Available MT", "Required MT", "Additional Space MT", "Utilization %", "Displaced Commodities"])
+        for v in payload.get("villages", []):
+            disp_str = "; ".join(
+                d if isinstance(d, str) else f"{d.get('commodity')}:{d.get('displaced_mt')}"
+                for d in v.get("displaced_commodities", [])
+            )
+            writer.writerow([
+                v.get("centre_id"), v.get("name"), v.get("circle"), v.get("region"),
+                v.get("available_capacity_mt"), v.get("required_capacity_mt"),
+                v.get("additional_space_required_mt"), v.get("utilization_pct"), disp_str,
+            ])
+        return buf.getvalue()
+    if report_type == "historical-validation":
+        writer = csv.writer(buf)
+        writer.writerow(["Winter", "Closed", "Opened", "Duration Days", "Calendar Cost", "Proposed Cost", "Calendar Shortage Days", "Proposed Shortage Days", "Proposed Policy Passed"])
+        for w in payload.get("winters", []):
+            writer.writerow([
+                w.get("winter"), w.get("closed_date"), w.get("opened_date"), w.get("duration_days"),
+                w["calendar_baseline"]["total_cost"], w["proposed_plan"]["total_cost"],
+                w["calendar_baseline"]["shortage_days"], w["proposed_plan"]["shortage_days"],
+                w["proposed_plan"]["policy"]["all_passed"],
+            ])
+        return buf.getvalue()
+    if report_type == "replanning":
+        writer = csv.writer(buf)
+        if "before" in payload and "after" in payload:
+            writer.writerow(["Metric", "Before Replan", "After Replan"])
+            b = payload.get("before", {})
+            a = payload.get("after", {})
+            for k in ("at_risk_consignments", "tonnage_at_risk_mt", "projected_shortage_days", "centres_short", "cvar_10", "mean_cost", "remaining_dispatches_mt"):
+                writer.writerow([k, b.get(k), a.get(k)])
+        else:
+            writer.writerow(["Preview Metric", "Value"])
+            for k, v in payload.get("summary", {}).items():
+                writer.writerow([k, v])
+        return buf.getvalue()
+    raise ValueError(f"Unknown report type: {report_type}")

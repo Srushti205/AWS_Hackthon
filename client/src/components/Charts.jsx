@@ -30,10 +30,10 @@ export function GroupedBarChart({
   return (
     <div className="w-full">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-        <span className="text-[11px] font-medium text-[#5B6D68]">Units: {unit}</span>
+        <span className="text-[11px] font-medium text-[#173C48]/75">Units: {unit}</span>
         <div className="flex flex-wrap items-center gap-3">
           {series.map((s) => (
-            <span key={s.key} className="inline-flex items-center gap-1.5 text-xs text-[#1F302C]">
+            <span key={s.key} className="inline-flex items-center gap-1.5 text-xs text-[#0C2230]">
               <span className="w-2.5 h-2.5 rounded-[2px]" style={{ backgroundColor: s.color }} />
               {s.label}
             </span>
@@ -91,9 +91,9 @@ export function GroupedBarChart({
                   y={height - 12}
                   textAnchor="middle"
                   fontSize="10.5"
-                  fill="#1F302C"
+                  fill="#0C2230"
                 >
-                  {label.length > 10 ? `${label.slice(0, 9)}…` : label}
+                  {label.length > 22 ? `${label.slice(0, 20)}…` : label}
                 </text>
               </g>
             );
