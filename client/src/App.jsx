@@ -1,4 +1,4 @@
-import { Component, useEffect, useState } from "react";
+import { Component, useEffect, useMemo, useState } from "react";
 import { api } from "./api";
 import { Shell } from "./components/Shell";
 import { Button, Card, StateNotice } from "./components/UiPrimitives";
@@ -59,14 +59,35 @@ export default function App() {
   const [pendingRunConfig, setPendingRunConfig] = useState(null);
   const [simResults, setSimResults] = useState(null);
 
+  const topThreeSeasons = useMemo(() => {
+    if (!seasons || seasons.length === 0) return [];
+    const ranked = [...seasons].sort((a, b) => {
+      const durDiff = Number(b.duration_days || 0) - Number(a.duration_days || 0);
+      if (durDiff !== 0) return durDiff;
+      return String(a.closure_start || "").localeCompare(String(b.closure_start || ""));
+    });
+    return ranked.slice(0, 3).map((w, idx) => ({ ...w, top_rank: idx + 1 }));
+  }, [seasons]);
+
   async function loadSharedState() {
     setDashLoading(true);
     setDashError("");
     try {
       const [dash, scen] = await Promise.all([api.getDashboard(), api.getScenarios()]);
-      setDashboard(dash);
-      setSeasons(scen.winters || []);
-      setSelectedSeasonId(String(dash.active_winter?.scenario_id ?? ""));
+      const allSeasons = scen.winters || [];
+      setSeasons(allSeasons);
+      const top3 = [...allSeasons]
+        .sort((a, b) => Number(b.duration_days || 0) - Number(a.duration_days || 0))
+        .slice(0, 3);
+      const defaultSid =
+        top3.length > 0 ? top3[0].scenario_id : dash.active_winter?.scenario_id;
+      setSelectedSeasonId(String(defaultSid ?? ""));
+      if (defaultSid !== undefined && defaultSid !== dash.active_winter?.scenario_id) {
+        const updatedDash = await api.runDashboard({ scenario_id: Number(defaultSid) });
+        setDashboard(updatedDash);
+      } else {
+        setDashboard(dash);
+      }
     } catch (err) {
       setDashError(err.message || "Failed to load backend simulation.");
     } finally {
@@ -98,7 +119,7 @@ export default function App() {
       <Shell
         activeTab={activeTab}
         onNavigate={setActiveTab}
-        seasons={seasons}
+        seasons={topThreeSeasons}
         selectedSeasonId={selectedSeasonId}
         onSeasonChange={handleSeasonChange}
         lastRunAt={dashboard?.last_run_at}
@@ -115,6 +136,7 @@ export default function App() {
         ) : activeTab === "stocking-plans" ? (
           <StockingPlansScreen
             selectedSeasonId={selectedSeasonId}
+            totalTargetMt={dashboard?.kpis?.total_target_mt || 0}
             onStartSimulation={(cfg) => {
               setPendingRunConfig(cfg);
               setActiveTab("simulation-processing");
@@ -151,7 +173,7 @@ export default function App() {
         ) : activeTab === "data-assumptions" ? (
           <DataAssumptionsScreen />
         ) : activeTab === "reports" ? (
-          <ReportsScreen seasons={seasons} selectedSeasonId={selectedSeasonId} />
+          <ReportsScreen seasons={topThreeSeasons} selectedSeasonId={selectedSeasonId} />
         ) : (
           <OverviewScreen
             dashboard={dashboard}

@@ -23,24 +23,27 @@ import { fmtDateTime } from "./UiPrimitives";
 export const NAV_GROUPS = [
   {
     group: "WORKSPACE",
+    groupKey: "nav.group.workspace",
     items: [
       { id: "overview", label: "Overview", labelKey: "nav.dashboard", icon: LayoutDashboard },
-      { id: "stocking-plans", label: "Stocking Plans", icon: SlidersHorizontal },
-      { id: "compare-plans", label: "Compare Plans", icon: GitCompare },
-      { id: "village-allocation", label: "Village Allocation", icon: MapPin },
+      { id: "stocking-plans", label: "Stocking Plans", labelKey: "nav.stockingPlans", icon: SlidersHorizontal },
+      { id: "compare-plans", label: "Compare Plans", labelKey: "nav.comparePlans", icon: GitCompare },
+      { id: "village-allocation", label: "Village Allocation", labelKey: "nav.villageAllocation", icon: MapPin },
       { id: "dispatch-schedule", label: "Dispatch Schedule", labelKey: "nav.dispatch", icon: CalendarClock },
     ],
   },
   {
     group: "OPERATIONS",
+    groupKey: "nav.group.operations",
     items: [
-      { id: "replanning", label: "Mid-season Replanning", icon: RefreshCw },
-      { id: "storage-analysis", label: "Storage Analysis", icon: Warehouse },
-      { id: "historical-validation", label: "Historical Validation", icon: History },
+      { id: "replanning", label: "Mid-season Replanning", labelKey: "nav.replanning", icon: RefreshCw },
+      { id: "storage-analysis", label: "Storage Analysis", labelKey: "nav.storageAnalysis", icon: Warehouse },
+      { id: "historical-validation", label: "Historical Validation", labelKey: "nav.historicalValidation", icon: History },
     ],
   },
   {
     group: "SYSTEM",
+    groupKey: "nav.group.system",
     items: [
       { id: "data-assumptions", label: "Data & Assumptions", labelKey: "nav.demand", icon: Database },
       { id: "reports", label: "Reports", labelKey: "nav.finalPlan", icon: FileBarChart2 },
@@ -65,9 +68,17 @@ export function Shell({
   const [profileOpen, setProfileOpen] = useState(false);
 
   const sidebarContent = (isCollapsed = false) => (
-    <div className="flex flex-col h-full bg-[#0C2230] text-white select-none">
+    <div
+      className="relative flex flex-col h-full bg-[#0E4133] text-white select-none overflow-hidden"
+      style={{
+        backgroundImage: "url('/sidebar-bg.jpg')",
+        backgroundSize: "cover",
+        backgroundPosition: "center bottom",
+        backgroundRepeat: "no-repeat",
+      }}
+    >
       {/* Brand header */}
-      <div className={`px-4 py-4 border-b border-white/10 flex items-center ${isCollapsed ? "justify-center" : "justify-between"} gap-2`}>
+      <div className={`relative z-10 px-4 py-4 border-b border-white/15 flex items-center ${isCollapsed ? "justify-center" : "justify-between"} gap-2`}>
         <div className="flex items-center gap-2.5 min-w-0">
           <img
             src="/sanchay-logo.png"
@@ -75,7 +86,7 @@ export function Shell({
             className="w-9 h-9 rounded-full bg-white/95 p-0.5 object-contain shrink-0"
           />
           {!isCollapsed ? (
-            <span className="font-[Manrope] text-lg font-bold tracking-tight text-white truncate">
+            <span className="font-[Manrope] text-[20px] font-extrabold tracking-tight text-white truncate" style={{ fontWeight: 800 }}>
               {t("app.name")}
             </span>
           ) : null}
@@ -85,22 +96,22 @@ export function Shell({
           onClick={() => setCollapsed((v) => !v)}
           title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className="hidden lg:inline-flex p-1.5 rounded-[6px] text-white/65 hover:text-white hover:bg-white/10 cursor-pointer"
+          className="hidden lg:inline-flex p-1.5 rounded-[6px] text-white/75 hover:text-white hover:bg-white/15 cursor-pointer"
         >
           {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
         </button>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-4" aria-label="Primary navigation">
+      <nav className="relative z-10 flex-1 overflow-y-auto px-2.5 py-3 pb-28 space-y-4" aria-label="Primary navigation">
         {NAV_GROUPS.map((section) => (
           <div key={section.group}>
             {!isCollapsed ? (
-              <div className="px-2.5 mb-1.5 text-[10px] font-semibold tracking-widest text-[#B89560] uppercase">
-                {section.group}
+              <div className="px-2.5 mb-1.5 text-[10px] font-semibold tracking-widest text-[#E5C992] uppercase">
+                {t(section.groupKey, { defaultValue: section.group })}
               </div>
             ) : (
-              <div className="border-t border-white/10 my-2" />
+              <div className="border-t border-white/15 my-2" />
             )}
             <div className="space-y-0.5">
               {section.items.map((item) => {
@@ -118,11 +129,11 @@ export function Shell({
                     }}
                     className={`w-full flex items-center ${isCollapsed ? "justify-center px-2" : "px-2.5"} gap-2.5 py-2 rounded-[8px] text-[13px] font-medium transition-colors cursor-pointer ${
                       active
-                        ? "bg-[#173C48] text-white border-l-2 border-[#B89560]"
-                        : "text-white/75 hover:bg-white/8 hover:text-white"
+                        ? "bg-[#2C7262] text-white border-l-2 border-[#E5C992] shadow-xs"
+                        : "text-white/85 hover:bg-white/12 hover:text-white"
                     }`}
                   >
-                    <Icon className={`w-4 h-4 shrink-0 ${active ? "text-[#B89560]" : ""}`} />
+                    <Icon className={`w-4 h-4 shrink-0 ${active ? "text-[#E5C992]" : ""}`} />
                     {!isCollapsed ? <span className="truncate">{text}</span> : null}
                   </button>
                 );
@@ -137,7 +148,7 @@ export function Shell({
   return (
     <div className="min-h-screen flex bg-[#F4F1E9] text-[#0C2230]">
       {/* Desktop sidebar */}
-      <aside className={`hidden lg:block shrink-0 border-r border-[#0C2230] transition-all duration-150 print:hidden ${collapsed ? "w-16" : "w-60"}`}>
+      <aside className={`hidden lg:block shrink-0 border-r border-[#164237] transition-all duration-150 print:hidden ${collapsed ? "w-16" : "w-60"}`}>
         <div className="sticky top-0 h-screen">{sidebarContent(collapsed)}</div>
       </aside>
 
@@ -164,7 +175,7 @@ export function Shell({
             </button>
 
             <label className="flex items-center gap-2 text-xs">
-              <span className="hidden sm:inline font-medium text-[#173C48]/75">Winter Season:</span>
+              <span className="hidden sm:inline font-medium text-[#173C48]/75">{t("header.winterSeason")}:</span>
               <select
                 value={selectedSeasonId}
                 onChange={(e) => onSeasonChange?.(e.target.value)}
@@ -174,9 +185,9 @@ export function Shell({
                 {seasons.length === 0 ? (
                   <option value="">2026–27</option>
                 ) : (
-                  seasons.map((w) => (
+                  seasons.slice(0, 3).map((w, idx) => (
                     <option key={w.scenario_id} value={w.scenario_id}>
-                      2026–27 · Scenario #{w.scenario_id} ({w.closure_start}, {w.duration_days}d)
+                      Top #{w.top_rank || idx + 1} · Scenario #{w.scenario_id} ({w.closure_start}, {w.duration_days}d)
                     </option>
                   ))
                 )}
@@ -185,7 +196,7 @@ export function Shell({
 
             {lastRunAt ? (
               <span className="hidden md:inline text-xs text-[#173C48]/70 tabular-nums">
-                Last sim: {fmtDateTime(lastRunAt)}
+                {t("header.lastSim")}: {fmtDateTime(lastRunAt)}
               </span>
             ) : null}
           </div>
@@ -213,9 +224,9 @@ export function Shell({
               </button>
               {notifOpen ? (
                 <div className="absolute right-0 mt-2 w-80 rounded-[10px] border border-[#0C2230]/15 bg-white shadow-xl p-3 z-50 space-y-2">
-                  <div className="text-xs font-bold text-[#0C2230]">Priority Alerts ({alerts.length})</div>
+                  <div className="text-xs font-bold text-[#0C2230]">{t("header.priorityAlerts")} ({alerts.length})</div>
                   {alerts.length === 0 ? (
-                    <div className="text-xs text-[#173C48]/70">No active alerts.</div>
+                    <div className="text-xs text-[#173C48]/70">{t("header.noAlerts")}</div>
                   ) : (
                     <ul className="space-y-2 max-h-60 overflow-y-auto">
                       {alerts.slice(0, 3).map((a, i) => (
@@ -242,12 +253,12 @@ export function Shell({
                 className="inline-flex items-center gap-1.5 px-2 py-1 rounded-[8px] border border-[#0C2230]/15 bg-white hover:bg-[#F4F1E9] text-xs font-medium text-[#0C2230] cursor-pointer"
               >
                 <UserCircle2 className="w-4 h-4 text-[#173C48]" />
-                <span className="hidden sm:inline">Supply Officer</span>
+                <span className="hidden sm:inline">{t("header.supplyOfficer")}</span>
               </button>
               {profileOpen ? (
                 <div className="absolute right-0 mt-2 w-56 rounded-[10px] border border-[#0C2230]/15 bg-white shadow-xl p-3 z-50 text-xs space-y-1.5">
-                  <div className="font-bold text-[#0C2230]">District Supply Desk</div>
-                  <div className="text-[#173C48]/75">UT Ladakh Operations</div>
+                  <div className="font-bold text-[#0C2230]">{t("header.districtDesk")}</div>
+                  <div className="text-[#173C48]/75">{t("header.utLadakh")}</div>
                   <div className="pt-1.5 border-t border-[#0C2230]/10">
                     <button
                       type="button"
@@ -257,7 +268,7 @@ export function Shell({
                       }}
                       className="text-[#173C48] hover:underline font-medium cursor-pointer"
                     >
-                      View Data &amp; Assumptions →
+                      {t("header.viewDataAssumptions")} →
                     </button>
                   </div>
                 </div>

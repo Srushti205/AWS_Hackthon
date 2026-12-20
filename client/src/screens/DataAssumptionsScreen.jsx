@@ -11,6 +11,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { api } from "../api";
 import {
   Button,
@@ -25,6 +26,7 @@ import {
 const PAGE_SIZE = 15;
 
 export function DataAssumptionsScreen() {
+  const { t } = useTranslation();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -141,8 +143,8 @@ export function DataAssumptionsScreen() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Data & Assumptions"
-        description="Model transparency, statutory consumption rules, data provenance across 404 Ladakh fair-price shops, and editable demand multipliers."
+        title={t("da.title")}
+        description={t("da.desc")}
         badge={<StatusBadge tone="info" label={data.is_demo ? "Demo fixtures" : `Curated baseline · ${centres.length} centres`} />}
         right={
           <div className="flex flex-wrap items-center gap-2">

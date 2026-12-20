@@ -9,6 +9,7 @@ import {
   Upload,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { CircleMarker, MapContainer, TileLayer, Tooltip, useMap } from "react-leaflet";
 import { api } from "../api";
 import {
@@ -36,6 +37,7 @@ function FitRiskBounds({ points }) {
 }
 
 export function MidSeasonReplanningScreen({ selectedSeasonId }) {
+  const { t } = useTranslation();
   const [asOfWeek, setAsOfWeek] = useState(8);
   const [revisedClosureDate, setRevisedClosureDate] = useState("2026-11-25");
   const [revisedDurationDays, setRevisedDurationDays] = useState(110);
@@ -273,8 +275,8 @@ export function MidSeasonReplanningScreen({ selectedSeasonId }) {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Mid-season Replanning"
-        description="Identify consignments stranded by early pass closures, verify ground-truth village stock, and recompute dispatches over remaining open weeks."
+        title={t("rp.title")}
+        description={t("rp.desc")}
         badge={<StatusBadge tone="warning" label={`Week ${conditions.as_of_week} · ${conditions.weeks_remaining} weeks remaining`} />}
       />
 
@@ -406,7 +408,7 @@ export function MidSeasonReplanningScreen({ selectedSeasonId }) {
             <StateNotice type="success" title="No consignments at risk" message="Under the revised closure date, all remaining planned dispatches arrive before pass closure." />
           ) : (
             <div className="relative z-0 h-[330px] w-full rounded-[10px] overflow-hidden border border-[#0C2230]/15">
-              <MapContainer center={[34.1, 77.4]} zoom={7} preferCanvas={true} className="h-full w-full">
+              <MapContainer center={[34.1, 77.4]} zoom={7} preferCanvas={true} attributionControl={false} className="h-full w-full">
                 <TileLayer
                   attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                   url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -601,17 +603,22 @@ export function MidSeasonReplanningScreen({ selectedSeasonId }) {
       </Card>
 
       {/* Section D: Prominent REPLAN Action */}
-      <Card className="border-[#0C2230]/20 bg-white flex flex-wrap items-center justify-between gap-4">
+      <Card className="border-[#1E5649]/25 bg-[#F2F7F5] flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-0.5">
           <h2 className="font-[Manrope] text-base font-bold text-[#0C2230]">D. Generate Revised Plan</h2>
-          <p className="text-xs text-[#173C48]/80">
+          <p className="text-xs text-[#173C48]/85">
             Re-optimises dispatches for remaining open weeks ({conditions.as_of_week}–15) starting from ground-truth inventory against closure {conditions.revised_closure_date}.
           </p>
         </div>
-        <Button size="lg" variant="primary" onClick={handleRunReplan} disabled={replanning}>
-          <RefreshCw className={`w-4 h-4 ${replanning ? "animate-spin" : ""}`} />
+        <button
+          type="button"
+          onClick={handleRunReplan}
+          disabled={replanning}
+          className="inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#1E5649] hover:bg-[#2C7262] disabled:opacity-60 text-white border border-[#E5C992]/70 px-6 py-2.5 text-sm font-bold tracking-wide shadow-sm transition-colors cursor-pointer"
+        >
+          <RefreshCw className={`w-4 h-4 text-[#E5C992] ${replanning ? "animate-spin" : ""}`} />
           {replanning ? "REPLANNING..." : "REPLAN"}
-        </Button>
+        </button>
       </Card>
 
       {/* Section E: Before vs After Comparison */}

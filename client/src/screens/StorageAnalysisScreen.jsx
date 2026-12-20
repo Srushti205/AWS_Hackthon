@@ -1,6 +1,7 @@
 import L from "leaflet";
 import { ChevronLeft, ChevronRight, Info, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { CircleMarker, MapContainer, TileLayer, Tooltip, useMap } from "react-leaflet";
 import { api } from "../api";
 import {
@@ -28,6 +29,7 @@ function FitStorageBounds({ points }) {
 }
 
 export function StorageAnalysisScreen() {
+  const { t } = useTranslation();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -116,8 +118,8 @@ export function StorageAnalysisScreen() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Storage Analysis"
-        description="Compare required pre-closure stocking volume against available village shed capacity and inspect displaced commodities."
+        title={t("sa.title")}
+        description={t("sa.desc")}
         badge={<StatusBadge tone={summary.affected_villages > 0 ? "warning" : "ok"} label={`${summary.affected_villages} affected villages`} />}
       />
 
@@ -221,7 +223,7 @@ export function StorageAnalysisScreen() {
             </p>
           </div>
           <div className="relative z-0 h-[360px] w-full rounded-[10px] overflow-hidden border border-[#0C2230]/15">
-            <MapContainer center={[34.0, 77.3]} zoom={7} preferCanvas={true} className="h-full w-full">
+            <MapContainer center={[34.0, 77.3]} zoom={7} preferCanvas={true} attributionControl={false} className="h-full w-full">
               <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

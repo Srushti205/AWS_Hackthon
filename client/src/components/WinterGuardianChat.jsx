@@ -3,8 +3,8 @@ import { api } from "../api";
 
 const CHAT_LANGS = [
   { code: "en", label: "English" },
-  { code: "hi", label: "हिन्दी" },
-  { code: "mr", label: "मराठी" },
+  { code: "hi", label: "हिन्दी (Hindi)" },
+  { code: "mr", label: "मराठी (Marathi)" },
 ];
 
 const FALLBACK_UI = {
@@ -51,11 +51,44 @@ function renderFormattedText(text) {
 }
 
 function BotMessageCard({ payload, onChipClick }) {
-  if (!payload) return null;
+  const hasContent = Boolean(
+    payload &&
+      (payload.paragraphs?.length > 0 ||
+        payload.bullets?.length > 0 ||
+        payload.metrics?.length > 0 ||
+        payload.table?.headers?.length > 0 ||
+        payload.warning)
+  );
+  if (!hasContent) {
+    return (
+      <div className="space-y-2 text-[13px] leading-relaxed text-[#0C2230]">
+        <div className="font-[Manrope] font-bold text-sm text-[#1E5649]">
+          {payload?.title || "The Winter Guardian"}
+        </div>
+        <p>
+          I don&apos;t have information on that in the current Sanchay simulation data. Try asking about demand estimation, village allocations, storage limits, dispatch schedules, shortages, or winter simulation results.
+        </p>
+        {payload?.followUps?.length > 0 ? (
+          <div className="pt-1 flex flex-wrap gap-1.5">
+            {payload.followUps.map((q, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => onChipClick(q)}
+                className="text-left text-[11px] px-2.5 py-1 rounded-full border border-[#1E5649]/35 bg-[#1E5649]/8 text-[#1E5649] hover:bg-[#1E5649] hover:text-white transition-colors cursor-pointer"
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
   return (
     <div className="space-y-2.5 text-[13px] leading-relaxed text-[#071B2B]">
       {payload.title ? (
-        <div className="font-[Manrope] font-bold text-sm text-[#19394B]">
+        <div className="font-[Manrope] font-bold text-sm text-[#1E5649]">
           {payload.title}
         </div>
       ) : null}
@@ -128,7 +161,7 @@ function BotMessageCard({ payload, onChipClick }) {
               key={idx}
               type="button"
               onClick={() => onChipClick(q)}
-              className="text-left text-[11px] px-2.5 py-1 rounded-full border border-[#398765]/35 bg-[#398765]/8 text-[#19394B] hover:bg-[#398765] hover:text-white transition-colors cursor-pointer"
+              className="text-left text-[11px] px-2.5 py-1 rounded-full border border-[#1E5649]/35 bg-[#1E5649]/8 text-[#1E5649] hover:bg-[#1E5649] hover:text-white transition-colors cursor-pointer"
             >
               {q}
             </button>
@@ -147,7 +180,63 @@ export function WinterGuardianChat() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [pos, setPos] = useState(null); // { left, top } when dragged
+  const dragRef = useRef(null);
+  const didDragRef = useRef(false);
+  const containerRef = useRef(null);
   const scrollRef = useRef(null);
+
+  useEffect(() => {
+    function handleMove(e) {
+      if (!dragRef.current) return;
+      const dx = e.clientX - dragRef.current.startX;
+      const dy = e.clientY - dragRef.current.startY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+        didDragRef.current = true;
+      }
+      const el = containerRef.current;
+      const w = el ? el.offsetWidth : 240;
+      const h = el ? el.offsetHeight : 72;
+      const maxLeft = Math.max(8, window.innerWidth - w - 8);
+      const maxTop = Math.max(8, window.innerHeight - h - 8);
+      const nextLeft = Math.max(8, Math.min(maxLeft, dragRef.current.origLeft + dx));
+      const nextTop = Math.max(8, Math.min(maxTop, dragRef.current.origTop + dy));
+      setPos({ left: nextLeft, top: nextTop });
+    }
+    function handleUp() {
+      dragRef.current = null;
+    }
+    window.addEventListener("pointermove", handleMove);
+    window.addEventListener("pointerup", handleUp);
+    return () => {
+      window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("pointerup", handleUp);
+    };
+  }, []);
+
+  function startDrag(e) {
+    if (e.target.closest("button[data-no-drag='true'], select, input")) return;
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    didDragRef.current = false;
+    dragRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      origLeft: rect.left,
+      origTop: rect.top,
+    };
+  }
+
+  // Clamp position if window opens or resizes near viewport edges
+  useEffect(() => {
+    if (!pos || !containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const maxLeft = Math.max(8, window.innerWidth - rect.width - 8);
+    const maxTop = Math.max(8, window.innerHeight - rect.height - 8);
+    if (pos.left > maxLeft || pos.top > maxTop) {
+      setPos({ left: Math.min(pos.left, maxLeft), top: Math.min(pos.top, maxTop) });
+    }
+  }, [open]);
 
   useEffect(() => {
     let active = true;
@@ -284,26 +373,34 @@ export function WinterGuardianChat() {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-[999] print:hidden">
+    <div
+      ref={containerRef}
+      style={pos ? { left: `${pos.left}px`, top: `${pos.top}px`, right: "auto", bottom: "auto" } : undefined}
+      className="fixed bottom-4 right-4 z-[999] print:hidden touch-none"
+    >
       {open ? (
         <div
-          className="w-[calc(100vw-2rem)] sm:w-[430px] h-[min(82vh,640px)] rounded-[14px] border border-[#19394B]/25 bg-[#F6F8F7] shadow-2xl flex flex-col overflow-hidden"
+          className="w-[calc(100vw-2rem)] sm:w-[440px] h-[min(82vh,650px)] rounded-[14px] border border-[#1E5649]/35 bg-[#F2F7F5] shadow-2xl flex flex-col overflow-hidden"
           role="dialog"
           aria-label={uiPack.botName}
         >
-          {/* Header */}
-          <div className="bg-[#071B2B] text-white px-4 py-3 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0">
+          {/* Header (drag handle) */}
+          <div
+            onPointerDown={startDrag}
+            title="Drag to move The Winter Guardian"
+            className="bg-[#1E5649] text-white px-4 py-3 flex items-center justify-between gap-2.5 border-b border-[#164237] cursor-move select-none"
+          >
+            <div className="flex items-center gap-3 min-w-0">
               <img
                 src="/winter-guardian.png"
                 alt="The Winter Guardian"
-                className="w-10 h-10 rounded-full object-cover border-2 border-[#398765] bg-white shrink-0"
+                className="w-12 h-12 rounded-full object-cover border-2 border-[#E5C992] bg-white shrink-0 shadow-xs"
               />
               <div className="min-w-0">
                 <div className="font-[Manrope] text-sm font-bold leading-tight truncate">
                   {uiPack.botName}
                 </div>
-                <div className="text-[11px] text-[#A8C3CC] truncate">
+                <div className="text-[11px] text-[#CBE4DC] truncate">
                   {uiPack.subtitle}
                 </div>
               </div>
@@ -315,7 +412,7 @@ export function WinterGuardianChat() {
                 onChange={(e) => setLanguage(e.target.value)}
                 aria-label={uiPack.languageLabel}
                 data-testid="wg-lang-select"
-                className="h-7 rounded-[6px] bg-[#19394B] border border-white/15 px-1.5 text-[11px] text-white focus:outline-none cursor-pointer"
+                className="h-7 rounded-[6px] bg-[#2C7262] border border-white/20 px-1.5 text-[11px] text-white focus:outline-none cursor-pointer"
               >
                 {CHAT_LANGS.map((l) => (
                   <option key={l.code} value={l.code}>
@@ -325,17 +422,19 @@ export function WinterGuardianChat() {
               </select>
               <button
                 type="button"
+                data-no-drag="true"
                 onClick={handleClear}
                 title={uiPack.clear}
-                className="px-2 py-1 rounded-[6px] bg-[#19394B] hover:bg-[#398765] text-[11px] text-white transition-colors cursor-pointer"
+                className="px-2 py-1 rounded-[6px] bg-[#2C7262] hover:bg-[#368875] text-[11px] text-white transition-colors cursor-pointer"
               >
                 {uiPack.clear}
               </button>
               <button
                 type="button"
+                data-no-drag="true"
                 onClick={() => setOpen(false)}
                 aria-label={uiPack.close}
-                className="w-7 h-7 rounded-[6px] bg-[#19394B] hover:bg-white/20 flex items-center justify-center text-white text-sm font-bold cursor-pointer"
+                className="w-7 h-7 rounded-[6px] bg-[#2C7262] hover:bg-white/20 flex items-center justify-center text-white text-sm font-bold cursor-pointer"
               >
                 ×
               </button>
@@ -343,22 +442,22 @@ export function WinterGuardianChat() {
           </div>
 
           {/* Messages */}
-          <div ref={scrollRef} className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#F6F8F7]">
+          <div ref={scrollRef} className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#F2F7F5]">
             {messages.map((m) =>
               m.role === "user" ? (
                 <div key={m.id} className="flex justify-end">
-                  <div className="max-w-[82%] rounded-[12px] rounded-br-[4px] bg-[#19394B] text-white px-3.5 py-2 text-[13px] leading-relaxed shadow-xs">
+                  <div className="max-w-[82%] rounded-[12px] rounded-br-[4px] bg-[#1E5649] text-white px-3.5 py-2 text-[13px] leading-relaxed shadow-xs">
                     {m.text}
                   </div>
                 </div>
               ) : (
-                <div key={m.id} className="flex items-start gap-2">
+                <div key={m.id} className="flex items-start gap-2.5">
                   <img
                     src="/winter-guardian.png"
                     alt=""
-                    className="w-7 h-7 rounded-full object-cover border border-[#398765]/50 bg-white shrink-0 mt-0.5"
+                    className="w-9 h-9 rounded-full object-cover border border-[#1E5649]/40 bg-white shrink-0 mt-0.5 shadow-2xs"
                   />
-                  <div className="flex-1 min-w-0 rounded-[12px] rounded-tl-[4px] bg-white border border-[#19394B]/15 px-3.5 py-2.5 shadow-xs">
+                  <div className="flex-1 min-w-0 rounded-[12px] rounded-tl-[4px] bg-white border border-[#1E5649]/15 px-3.5 py-2.5 shadow-xs">
                     <BotMessageCard payload={m.payload} onChipClick={submitQuestion} />
                   </div>
                 </div>
@@ -366,13 +465,13 @@ export function WinterGuardianChat() {
             )}
 
             {loading ? (
-              <div className="flex items-center gap-2 text-xs text-[#19394B]">
+              <div className="flex items-center gap-2.5 text-xs text-[#1E5649]">
                 <img
                   src="/winter-guardian.png"
                   alt=""
-                  className="w-7 h-7 rounded-full object-cover border border-[#398765]/50 bg-white shrink-0"
+                  className="w-9 h-9 rounded-full object-cover border border-[#1E5649]/40 bg-white shrink-0"
                 />
-                <div className="rounded-[12px] bg-white border border-[#19394B]/15 px-3 py-2 text-[#19394B]/80 italic">
+                <div className="rounded-[12px] bg-white border border-[#1E5649]/15 px-3 py-2 text-[#1E5649]/80 italic">
                   {uiPack.thinking}
                 </div>
               </div>
@@ -385,7 +484,7 @@ export function WinterGuardianChat() {
               e.preventDefault();
               submitQuestion(input);
             }}
-            className="p-2.5 bg-white border-t border-[#19394B]/15 flex items-center gap-2"
+            className="p-2.5 bg-white border-t border-[#1E5649]/15 flex items-center gap-2"
           >
             <input
               type="text"
@@ -393,13 +492,13 @@ export function WinterGuardianChat() {
               onChange={(e) => setInput(e.target.value)}
               placeholder={uiPack.placeholder}
               data-testid="wg-input"
-              className="flex-1 h-9 rounded-[8px] border border-[#19394B]/20 bg-[#F6F8F7] px-3 text-xs text-[#071B2B] placeholder:text-[#19394B]/50 focus:outline-none focus:ring-2 focus:ring-[#398765]/40"
+              className="flex-1 h-9 rounded-[8px] border border-[#1E5649]/25 bg-[#F2F7F5] px-3 text-xs text-[#071B2B] placeholder:text-[#1E5649]/55 focus:outline-none focus:ring-2 focus:ring-[#1E5649]/35"
             />
             <button
               type="submit"
               disabled={loading || !input.trim()}
               data-testid="wg-send"
-              className="h-9 px-3.5 rounded-[8px] bg-[#398765] hover:bg-[#2f7154] disabled:opacity-50 text-white text-xs font-semibold transition-colors cursor-pointer"
+              className="h-9 px-3.5 rounded-[8px] bg-[#1E5649] hover:bg-[#2C7262] disabled:opacity-50 text-white text-xs font-semibold transition-colors cursor-pointer"
             >
               {uiPack.send}
             </button>
@@ -408,21 +507,29 @@ export function WinterGuardianChat() {
       ) : (
         <button
           type="button"
-          onClick={() => setOpen(true)}
+          onPointerDown={startDrag}
+          onClick={() => {
+            if (didDragRef.current) {
+              didDragRef.current = false;
+              return;
+            }
+            setOpen(true);
+          }}
+          title="Click to open · Drag to move"
           data-testid="wg-launcher"
           aria-label="Open The Winter Guardian"
-          className="group flex items-center gap-2.5 rounded-full bg-[#071B2B] hover:bg-[#19394B] text-white pl-2 pr-4 py-2 shadow-xl border border-[#398765]/60 transition-colors cursor-pointer"
+          className="group flex items-center gap-3 rounded-full bg-[#1E5649] hover:bg-[#2C7262] text-white pl-1.5 pr-4 py-1.5 shadow-xl border border-[#E5C992]/65 transition-colors cursor-move select-none"
         >
           <img
             src="/winter-guardian.png"
             alt="The Winter Guardian"
-            className="w-10 h-10 rounded-full object-cover border-2 border-[#398765] bg-white shrink-0"
+            className="w-14 h-14 rounded-full object-cover border-2 border-[#E5C992] bg-white shrink-0 shadow-xs"
           />
           <div className="text-left">
-            <div className="font-[Manrope] text-xs font-bold leading-tight">
+            <div className="font-[Manrope] text-sm font-bold leading-tight">
               {uiPack.botName}
             </div>
-            <div className="text-[10px] text-[#9BBDB3]">Ask Supply Assistant</div>
+            <div className="text-[11px] text-[#CBE4DC]">Ask Supply Assistant</div>
           </div>
         </button>
       )}

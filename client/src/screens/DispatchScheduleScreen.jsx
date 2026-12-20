@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, Download, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { api } from "../api";
 import {
   Button,
@@ -14,6 +15,7 @@ import {
 const PAGE_SIZE = 20;
 
 export function DispatchScheduleScreen({ selectedSeasonId }) {
+  const { t } = useTranslation();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -97,16 +99,16 @@ export function DispatchScheduleScreen({ selectedSeasonId }) {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Dispatch Schedule"
+        title={t("ds.title")}
         description={`Planned schedule for "${plan.name}" · Scenario #${winter.scenario_id} (closure ${winter.closure_start}, Week ${winter.closure_week}). Consignments shown are planned schedules, not completed field deliveries.`}
-        badge={<StatusBadge tone="info" label="Planned Schedule" />}
+        badge={<StatusBadge tone="info" label={t("ds.badge")} />}
         right={
           <a
             href={`/api/dispatch/export?scenario_id=${encodeURIComponent(winter.scenario_id)}`}
             className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-[8px] bg-[#0C2230] text-white hover:bg-[#173C48]"
           >
             <Download className="w-3.5 h-3.5" />
-            Export Consignments CSV
+            {t("ds.exportBtn")}
           </a>
         }
       />

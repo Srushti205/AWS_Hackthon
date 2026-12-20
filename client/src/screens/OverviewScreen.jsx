@@ -1,5 +1,6 @@
 import { AlertTriangle, ArrowRight, GitCompare, History, PlusCircle, Warehouse } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { CentreMap } from "../components/CentreMap";
 import { RightDetailDrawer } from "../components/RightDetailDrawer";
 import {
@@ -30,14 +31,78 @@ function resolveAlertLink(alert) {
   );
 }
 
+function translateAlert(alert, t) {
+  const title = String(alert.title || "");
+  const detail = String(alert.detail || "");
+
+  let m = title.match(/^(\d+)\s+of\s+(\d+)\s+centres have shortage days/i);
+  if (m) {
+    const dm = detail.match(/is\s+([\d.]+)\s+commodity-days\s+\(([^)]+)\)/i);
+    return {
+      title: t("alerts.shortageTitle", { count: m[1], total: m[2] }),
+      detail: dm
+        ? t("alerts.shortageDetail", { days: dm[1], name: dm[2] })
+        : detail,
+      target: "village-allocation",
+      linkLabel: t("alerts.inspectVillages"),
+    };
+  }
+
+  m = title.match(/^Storage capacity constrains target at\s+(\d+)\s+centres/i);
+  if (m) {
+    return {
+      title: t("alerts.storageTitle", { count: m[1] }),
+      detail: t("alerts.storageDetail"),
+      target: "storage-analysis",
+      linkLabel: t("alerts.viewStorage"),
+    };
+  }
+
+  m = title.match(/^High-priority remote centres short\s*\((\d+)\s+centres/i);
+  if (m) {
+    return {
+      title: t("alerts.remoteTitle", { count: m[1] }),
+      detail: t("alerts.remoteDetail"),
+      target: "village-allocation",
+      linkLabel: t("alerts.inspectVillages"),
+    };
+  }
+
+  m = `${title} ${detail}`.match(/([\d.]+)\s*MT.*stranded|stranded.*([\d.]+)\s*MT/i);
+  if (title.toLowerCase().includes("stranded")) {
+    return {
+      title: t("alerts.strandedTitle", { mt: m ? m[1] || m[2] : "0" }),
+      detail: t("alerts.strandedDetail"),
+      target: "dispatch-schedule",
+      linkLabel: t("alerts.reviewDispatch"),
+    };
+  }
+
+  const fallback = resolveAlertLink(alert);
+  return {
+    title,
+    detail,
+    target: fallback.target,
+    linkLabel:
+      fallback.target === "storage-analysis"
+        ? t("alerts.viewStorage")
+        : fallback.target === "dispatch-schedule"
+        ? t("alerts.reviewDispatch")
+        : fallback.target === "stocking-plans"
+        ? t("alerts.adjustPriority")
+        : t("alerts.inspectVillages"),
+  };
+}
+
 export function OverviewScreen({ dashboard, loading, error, onRetry, onNavigate }) {
+  const { t } = useTranslation();
   const [selectedVillage, setSelectedVillage] = useState(null);
 
   if (loading && !dashboard) {
     return (
       <div className="space-y-4">
-        <PageHeader title="Overview" description="Loading winter supply readiness across Ladakh..." />
-        <StateNotice type="loading" title="Loading simulation data" message="Retrieving latest backend simulation metrics and centre risk statuses." />
+        <PageHeader title={t("overview.title")} description={t("overview.loadingMsg")} />
+        <StateNotice type="loading" title={t("overview.loadingTitle")} message={t("overview.loadingMsg")} />
       </div>
     );
   }
@@ -45,12 +110,12 @@ export function OverviewScreen({ dashboard, loading, error, onRetry, onNavigate 
   if (error && !dashboard) {
     return (
       <div className="space-y-4">
-        <PageHeader title="Overview" />
+        <PageHeader title={t("overview.title")} />
         <StateNotice
           type="error"
-          title="Unable to load Overview"
+          title={t("overview.errorTitle")}
           message={error}
-          action={<Button onClick={onRetry}>Retry</Button>}
+          action={<Button onClick={onRetry}>{t("common.retry")}</Button>}
         />
       </div>
     );
@@ -58,57 +123,82 @@ export function OverviewScreen({ dashboard, loading, error, onRetry, onNavigate 
 
   const { kpis, active_winter: winter, active_plan: plan, alerts = [], centre_rows: centres = [] } = dashboard;
   const topAlerts = alerts.slice(0, 3);
+  const rawPlanName = String(plan?.name || "Even Spread").replace(/\s*\(\d+\s*weeks?\)\s*$/i, "").trim();
+  const displayPlanName = rawPlanName === "Even spread" ? "Even Spread" : rawPlanName;
+  const stockingWeeks = Array.isArray(plan?.weekly_fractions) && plan.weekly_fractions.length > 0
+    ? plan.weekly_fractions.length
+    : 16;
+  const closureDays = winter?.duration_days ?? null;
 
   return (
     <div className="space-y-5">
       {/* A. Page Heading */}
-      <PageHeader
-        title="Overview"
-        description={`Season 2026–27 · Scenario #${winter?.scenario_id} (closure ${winter?.closure_start}, ${winter?.duration_days} days) · Active plan: ${plan?.name}`}
-        badge={
-          <StatusBadge
-            tone={kpis.centres_short === 0 ? "ok" : kpis.delivery_rate_pct >= 75 ? "warning" : "critical"}
-            label={dashboard.last_run_at ? `Simulated ${fmtDateTime(dashboard.last_run_at)}` : "Simulation ready"}
-          />
-        }
-        right={
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="font-[Manrope] text-2xl font-bold tracking-tight text-[#0C2230]">
+              {t("overview.title")}
+            </h1>
+            <StatusBadge
+              tone={kpis.centres_short === 0 ? "ok" : kpis.delivery_rate_pct >= 75 ? "warning" : "critical"}
+              label={dashboard.last_run_at ? `${t("overview.simulated")} ${fmtDateTime(dashboard.last_run_at)}` : t("overview.ready")}
+            />
+          </div>
+          <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-xs text-[#173C48]/80">
+            <span>
+              {t("overview.activePlan")}:{" "}
+              <strong className="font-semibold text-[#0C2230]">{displayPlanName}</strong>
+            </span>
+            <span>
+              {t("overview.stockingHorizon")}:{" "}
+              <strong className="font-semibold text-[#0C2230] tabular-nums">{stockingWeeks} {t("overview.weeks")}</strong>
+            </span>
+            <span>
+              {t("overview.closureDuration")}:{" "}
+              <strong className="font-semibold text-[#0C2230] tabular-nums">
+                {closureDays !== null ? `${closureDays} ${t("common.days")}` : "—"}
+              </strong>
+            </span>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="gold" onClick={() => onNavigate("stocking-plans")}>
             <PlusCircle className="w-4 h-4" />
-            Create Stocking Plan
+            {t("overview.createPlan")}
           </Button>
-        }
-      />
+        </div>
+      </div>
 
       {/* B. Four KPI Cards (from actual backend data) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
-          label="Villages assessed"
-          unit="centres"
+          label={t("overview.kpi.villages")}
+          unit={t("overview.kpi.villagesUnit")}
           value={fmtNum(kpis.total_centres)}
-          subtext={`Active dataset (${fmtNum(kpis.weeks_isolated)} isolated wks)`}
+          subtext={`${fmtNum(kpis.weeks_isolated)} ${t("overview.kpi.isolatedWks")}`}
           tooltip="Count of distribution centres/villages evaluated in the active backend simulation."
         />
         <MetricCard
-          label="Target supply"
+          label={t("overview.kpi.target")}
           unit="MT"
           value={fmtNum(kpis.total_target_mt, 1)}
-          subtext={`Delivered: ${fmtNum(kpis.delivered_mt, 1)} MT (${fmtNum(kpis.delivery_rate_pct, 1)}%)`}
+          subtext={`${t("overview.kpi.delivered")}: ${fmtNum(kpis.delivered_mt, 1)} MT (${fmtNum(kpis.delivery_rate_pct, 1)}%)`}
           tooltip="3-month requirement multiplied by the active safety multiplier across all 5 commodities."
         />
         <MetricCard
-          label="Projected shortage"
-          unit="centres / days"
-          value={`${kpis.centres_short} short`}
+          label={t("overview.kpi.shortage")}
+          unit={t("overview.kpi.shortageUnit")}
+          value={`${kpis.centres_short} ${t("overview.kpi.short")}`}
           tone={kpis.centres_short > 0 ? "danger" : "success"}
-          subtext={`${fmtNum(kpis.total_shortage_days, 1)} total commodity-shortage days`}
+          subtext={`${fmtNum(kpis.total_shortage_days, 1)} ${t("overview.kpi.shortageDays")}`}
           tooltip="Centres with shortage_days > 0 and summed shortage days across centre-commodity pairs."
         />
         <MetricCard
-          label="Storage gap"
+          label={t("overview.kpi.storageGap")}
           unit="MT"
           value={fmtNum(kpis.total_storage_gap_mt, 1)}
           tone={kpis.storage_constrained_count > 0 ? "warning" : "success"}
-          subtext={`${kpis.storage_constrained_count} storage-constrained centres`}
+          subtext={`${kpis.storage_constrained_count} ${t("overview.kpi.constrainedCentres")}`}
           tooltip="Total target tonnage exceeding local depot storage capacity across constrained centres."
         />
       </div>
@@ -119,10 +209,10 @@ export function OverviewScreen({ dashboard, loading, error, onRetry, onNavigate 
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <h2 className="font-[Manrope] text-base font-bold text-[#0C2230]">
-                Ladakh Winter Supply Map
+                {t("overview.map.title")}
               </h2>
               <p className="text-xs text-[#173C48]/75">
-                Simulated village risk status alongside verified Leh &amp; Kargil supply hubs and corridors.
+                {t("overview.map.subtitle")}
               </p>
             </div>
           </div>
@@ -136,21 +226,21 @@ export function OverviewScreen({ dashboard, loading, error, onRetry, onNavigate 
               <div className="flex items-center justify-between gap-2 mb-3">
                 <h2 className="font-[Manrope] text-base font-bold text-[#0C2230] flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 text-[#C49A5A]" />
-                  Priority Alerts
+                  {t("overview.alerts.title")}
                 </h2>
-                <span className="text-xs text-[#173C48]/70">Top {topAlerts.length}</span>
+                <span className="text-xs text-[#173C48]/70">{t("overview.alerts.top")} {topAlerts.length}</span>
               </div>
 
               {topAlerts.length === 0 ? (
                 <StateNotice
                   type="success"
-                  title="No critical alerts"
-                  message="All centres are covered within storage and closure limits."
+                  title={t("overview.alerts.noneTitle")}
+                  message={t("overview.alerts.noneMsg")}
                 />
               ) : (
                 <ul className="space-y-3">
                   {topAlerts.map((alert, idx) => {
-                    const link = resolveAlertLink(alert);
+                    const localized = translateAlert(alert, t);
                     const isDanger = alert.severity === "danger";
                     return (
                       <li
@@ -162,19 +252,19 @@ export function OverviewScreen({ dashboard, loading, error, onRetry, onNavigate 
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-[#0C2230]">{alert.title}</span>
+                          <span className="font-semibold text-[#0C2230]">{localized.title}</span>
                           <StatusBadge
                             tone={isDanger ? "critical" : "warning"}
-                            label={isDanger ? "Critical" : "Warning"}
+                            label={isDanger ? t("common.status.critical") : t("common.status.warning")}
                           />
                         </div>
-                        <p className="mt-1 text-[#173C48]/85 line-clamp-2">{alert.detail}</p>
+                        <p className="mt-1 text-[#173C48]/85 line-clamp-2">{localized.detail}</p>
                         <button
                           type="button"
-                          onClick={() => onNavigate(link.target)}
+                          onClick={() => onNavigate(localized.target)}
                           className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#0C2230] hover:text-[#173C48] hover:underline cursor-pointer"
                         >
-                          {link.label}
+                          {localized.linkLabel}
                           <ArrowRight className="w-3 h-3" />
                         </button>
                       </li>
@@ -187,33 +277,33 @@ export function OverviewScreen({ dashboard, loading, error, onRetry, onNavigate 
 
           {/* E. Quick Actions */}
           <Card>
-            <h2 className="font-[Manrope] text-sm font-bold text-[#0C2230] mb-3">Quick Actions</h2>
+            <h2 className="font-[Manrope] text-sm font-bold text-[#0C2230] mb-3">{t("overview.quick.title")}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-2">
               <Button variant="secondary" size="sm" className="justify-between" onClick={() => onNavigate("stocking-plans")}>
                 <span className="inline-flex items-center gap-2">
                   <PlusCircle className="w-3.5 h-3.5 text-[#B89560]" />
-                  Create stocking plan
+                  {t("overview.quick.create")}
                 </span>
                 <ArrowRight className="w-3.5 h-3.5 text-[#173C48]/60" />
               </Button>
               <Button variant="secondary" size="sm" className="justify-between" onClick={() => onNavigate("compare-plans")}>
                 <span className="inline-flex items-center gap-2">
                   <GitCompare className="w-3.5 h-3.5 text-[#173C48]" />
-                  Compare plans
+                  {t("overview.quick.compare")}
                 </span>
                 <ArrowRight className="w-3.5 h-3.5 text-[#173C48]/60" />
               </Button>
               <Button variant="secondary" size="sm" className="justify-between" onClick={() => onNavigate("storage-analysis")}>
                 <span className="inline-flex items-center gap-2">
                   <Warehouse className="w-3.5 h-3.5 text-[#C49A5A]" />
-                  View storage constraints
+                  {t("overview.quick.storage")}
                 </span>
                 <ArrowRight className="w-3.5 h-3.5 text-[#173C48]/60" />
               </Button>
               <Button variant="secondary" size="sm" className="justify-between" onClick={() => onNavigate("historical-validation")}>
                 <span className="inline-flex items-center gap-2">
                   <History className="w-3.5 h-3.5 text-[#648A75]" />
-                  Review historical performance
+                  {t("overview.quick.history")}
                 </span>
                 <ArrowRight className="w-3.5 h-3.5 text-[#173C48]/60" />
               </Button>

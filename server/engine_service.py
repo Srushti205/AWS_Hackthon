@@ -581,6 +581,7 @@ class EngineState:
         self.latest_optimization: dict[str, Any] | None = None
         self.confirmed_dispatch: dict[str, Any] | None = None
         self.latest_replan: dict[str, Any] | None = None
+        self._cache: dict[tuple[Any, ...], Any] = {}
         self.last_run_at: str = _iso_now()
         self.latest_result: dict[str, Any] | None = None
         self.run_dashboard()
@@ -1089,9 +1090,24 @@ def handle_request(req: dict[str, Any]) -> dict[str, Any]:
     if action == "get_village_allocation":
         sid = payload.get("scenario_id")
         winter = STATE.get_winter(int(sid) if sid is not None else None)
+        cache_key = (
+            "village_allocation",
+            winter.scenario_id,
+            winter.closure_start.isoformat(),
+            winter.duration_days,
+            STATE.active_plan_name,
+            STATE.active_plan.safety_multiplier,
+            STATE.active_plan.access_priority,
+            tuple(STATE.active_plan.commodity_order),
+            tuple(STATE.active_plan.weekly_fractions),
+            len(STATE.centres),
+            STATE.last_run_at,
+        )
+        if cache_key in STATE._cache:
+            return STATE._cache[cache_key]
         demand = _compute_monthly_demand(STATE.centres, STATE.assumptions)
         weights = eng_plan.build_access_weights(STATE.centres)
-        return opt_svc.build_village_allocations(
+        res = opt_svc.build_village_allocations(
             STATE.active_plan,
             STATE.active_plan_name,
             winter,
@@ -1101,10 +1117,23 @@ def handle_request(req: dict[str, Any]) -> dict[str, Any]:
             STATE.active_week_capacity_mt,
             STATE.fleet_spec,
         )
+        STATE._cache[cache_key] = res
+        return res
 
     if action == "get_storage_analysis":
+        cache_key = (
+            "storage_analysis",
+            STATE.active_plan.safety_multiplier,
+            tuple(STATE.active_plan.commodity_order),
+            len(STATE.centres),
+            STATE.last_run_at,
+        )
+        if cache_key in STATE._cache:
+            return STATE._cache[cache_key]
         demand = _compute_monthly_demand(STATE.centres, STATE.assumptions)
-        return opt_svc.build_storage_analysis(STATE.active_plan, STATE.centres, demand)
+        res = opt_svc.build_storage_analysis(STATE.active_plan, STATE.centres, demand)
+        STATE._cache[cache_key] = res
+        return res
 
     if action == "export_consignments_csv":
         sid = payload.get("scenario_id")
@@ -1163,20 +1192,38 @@ def handle_request(req: dict[str, Any]) -> dict[str, Any]:
         return res
 
     if action == "get_historical_validation":
+        cache_key = (
+            "historical_validation",
+            STATE.active_plan_name,
+            STATE.active_plan.safety_multiplier,
+            STATE.active_plan.access_priority,
+            tuple(STATE.active_plan.commodity_order),
+            tuple(STATE.active_plan.weekly_fractions),
+            len(STATE.centres),
+            STATE.last_run_at,
+        )
+        if cache_key in STATE._cache:
+            return STATE._cache[cache_key]
         demand = _compute_monthly_demand(STATE.centres, STATE.assumptions)
         weights = eng_plan.build_access_weights(STATE.centres)
-        return opt_svc.build_historical_validation(
+        res = opt_svc.build_historical_validation(
             STATE.centres,
             demand,
             weights,
             STATE.active_plan,
             STATE.active_plan_name,
         )
+        STATE._cache[cache_key] = res
+        return res
 
     if action == "get_data_assumptions":
+        cache_key = ("data_assumptions", len(STATE.centres), STATE.last_run_at, str(STATE.assumptions))
+        if cache_key in STATE._cache:
+            return STATE._cache[cache_key]
         base = STATE.get_demand_payload()
         meta = opt_svc.build_data_assumptions_metadata()
         base.update(meta)
+        STATE._cache[cache_key] = base
         return base
 
     if action in ("get_report_data", "export_report_csv"):

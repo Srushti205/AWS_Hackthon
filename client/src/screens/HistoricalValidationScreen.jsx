@@ -6,6 +6,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { api } from "../api";
 import { GroupedBarChart } from "../components/Charts";
 import {
@@ -35,6 +36,7 @@ function PolicyPill({ label, passed }) {
 }
 
 export function HistoricalValidationScreen() {
+  const { t } = useTranslation();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -107,8 +109,8 @@ export function HistoricalValidationScreen() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Historical Validation"
-        description={`Evaluated on all eight reconstructed Ladakh winters (${data.period}) from curated Zojila closure logs. Calendar-based stocking vs ${proposed_plan_name}.`}
+        title={t("hv.title")}
+        description={`${t("hv.desc")} · ${proposed_plan_name}.`}
         badge={<StatusBadge tone="warning" label={`${summary.proposed_compliant_winters} / ${winters.length} winters fully compliant`} />}
       />
 
