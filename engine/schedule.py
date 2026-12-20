@@ -234,7 +234,7 @@ def explain_centre(schedule: CentreSchedule) -> list[str]:
     if schedule.target_mt:
         most, least = max(order, key=lambda k: CRITICALITY[k]), min(order, key=lambda k: CRITICALITY[k])
         position = list(schedule_commodity_order(schedule)).index(most) + 1 \
-            if schedule_commodity_order(schedule) else None
+            if most in schedule_commodity_order(schedule) else None
         lines.append(
             f"  Commodity priority: a shortage of {most} is priced "
             f"{CRITICALITY[most] / CRITICALITY[least]:.1f}x a shortage of {least}, "
